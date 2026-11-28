@@ -88,10 +88,10 @@ body.font-xlarge h3{font-size:19px}
 </section>
 <section class="panel" id="memory"><h2>۲. حافظه و یادآوری</h2>
 <p>حافظه چند مرحله دارد: توجه به اطلاعات، رمزگردانی، نگهداری و بازیابی. اگر هنگام دریافت مطلب حواست جای دیگری باشد، یادآوری آن سخت‌تر می‌شود. تمرین زیر فقط یک سنجش کوتاه و سرگرم‌کننده است.</p>
-<h3>تمرین یادآوری واژه‌ها</h3><p>روی شروع بزن، واژه‌ها را با دقت بخوان و به مدت ۱۵ ثانیه به خاطر بسپار. سپس واژه‌ها پنهان می‌شوند؛ هرچه را یادت مانده با ویرگول بنویس.</p>
+<h3>تمرین یادآوری واژه‌ها</h3><p>روی شروع بزن، واژه‌ها را با دقت بخوان و به مدت ۱۵ ثانیه به خاطر بسپار. سپس واژه‌ها پنهان می‌شوند؛ هرچه را یادت مانده بنویس؛ بین واژه‌ها فاصله بگذار. ویرگول هم اختیاری است.</p>
 <label for="memoryCount" class="muted">تعداد واژه‌ها</label><select id="memoryCount"><option value="6">۶ واژه</option><option value="8">۸ واژه</option><option value="10">۱۰ واژه</option><option value="12">۱۲ واژه</option></select>
 <div class="words" id="memoryWords">برای شروع آماده‌ای؟</div><div class="row"><button id="memoryStart">انتخاب اتفاقی و شروع</button><span class="muted" id="memoryTimer">۱۵ ثانیه</span></div>
-<div id="recallArea" hidden><input id="recallInput" placeholder="واژه‌هایی را که به یاد داری با ویرگول جدا کن"><button id="memoryCheck">بررسی یادآوری</button></div><p id="memoryResult" class="muted" aria-live="polite"></p>
+<div id="recallArea" hidden><input id="recallInput" placeholder="واژه‌ها را با فاصله بنویس؛ ویرگول اختیاری است"><button id="memoryCheck">بررسی یادآوری</button></div><p id="memoryResult" class="muted" aria-live="polite"></p>
 <h3>روش‌های روزمره</h3><ul><li>پس از خواندن یک بند، کتاب را ببند و سه نکته اصلی را بازگو کن.</li><li>برای نام‌ها، یک ویژگی یا تصویر ساده به آن‌ها پیوند بده.</li><li>برای حفظ فهرست‌ها، آن‌ها را در چند گروه کوچک دسته‌بندی کن.</li><li>به‌جای یک مرور طولانی، چند مرور کوتاه در روزهای مختلف انجام بده.</li></ul>
 </section>
 <section class="panel" id="focus"><h2>۳. تمرکز و مدیریت حواس‌پرتی</h2>
@@ -139,7 +139,7 @@ $("memoryStart").onclick=function(){
  memTimer=setInterval(function(){left--; $("memoryTimer").textContent=left+" ثانیه";if(left<=0){clearInterval(memTimer);$("memoryWords").textContent="حالا هرچه به یاد داری بنویس";$("recallArea").hidden=false;$("memoryStart").disabled=false;$("memoryTimer").textContent="پایان زمان یادسپاری";}},1000);
 };
 $("memoryCheck").onclick=function(){
- let answer=$("recallInput").value.split(/[،,؛;]/).map(function(x){return x.trim()}).filter(Boolean);
+ let answer=$("recallInput").value.split(/[،,؛;\s]+/).map(function(x){return x.trim()}).filter(Boolean);
  let unique=Array.from(new Set(answer));let hits=unique.filter(function(x){return current.indexOf(x)>=0});
  $("memoryResult").textContent="از "+current.length+" واژه، "+hits.length+" واژه درست به یاد آمد. واژه‌ها: "+current.join("، ");
 };
