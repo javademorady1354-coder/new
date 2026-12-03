@@ -72,6 +72,15 @@ quran_page = ASSETS / "quran-memory.html"
 assert quran_index.is_file() and quran_bundle.is_file(), "Quran memory data files are missing"
 quran_data = json.loads(quran_index.read_text(encoding="utf-8"))
 entries = quran_data.get("entries", [])
+quran_html_text = quran_page.read_text(encoding="utf-8")
+home_text = home.read_text(encoding="utf-8")
+bundle_text = quran_bundle.read_text(encoding="utf-8")
+bundle_payload = bundle_text.split("=", 1)[1].strip().rstrip(";")
+bundle_data = json.loads(bundle_payload)
+assert bundle_data.get("entries") == entries, "Offline JS bundle and JSON index must contain identical entries"
+assert "حافظه قرآنی اعداد ۱ تا ۲۸۶" in home_text, "Home screen must show the complete Quran memory range"
+assert "e.visual_symbol" in quran_html_text, "Each Quran memory card must display its visual symbol"
+assert "image_prompt" not in quran_html_text, "Separate image-description block must not be shown in Quran memory cards"
 assert len(entries) == 286, f"Expected 286 Quran memory entries, got {len(entries)}"
 assert [e.get("number") for e in entries] == list(range(1, 287)), "Quran memory numbers must be continuous from 1 to 286"
 assert all(e.get("memory_key") and e.get("image_prompt") and e.get("visual_symbol") for e in entries), "Every Quran memory entry needs a key, visual symbol and image prompt"
