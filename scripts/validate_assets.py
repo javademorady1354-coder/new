@@ -63,4 +63,26 @@ for html_file in sorted(ASSETS.glob("*.html")):
         checked += 1
 
 assert (ROOT / "app/src/main/res/drawable/ic_launcher.xml").is_file(), "Launcher icon is missing"
+
+# Quran memory module: exact 286-number mapping, source text coverage, prompts and offline JS bundle.
+import json
+quran_index = ASSETS / "quran-memory-index-1-286.json"
+quran_bundle = ASSETS / "quran-memory-data.js"
+quran_page = ASSETS / "quran-memory.html"
+assert quran_index.is_file() and quran_bundle.is_file(), "Quran memory data files are missing"
+quran_data = json.loads(quran_index.read_text(encoding="utf-8"))
+entries = quran_data.get("entries", [])
+assert len(entries) == 286, f"Expected 286 Quran memory entries, got {len(entries)}"
+assert [e.get("number") for e in entries] == list(range(1, 287)), "Quran memory numbers must be continuous from 1 to 286"
+assert all(e.get("memory_key") and e.get("image_prompt") and e.get("visual_symbol") for e in entries), "Every Quran memory entry needs a key, visual symbol and image prompt"
+assert all(entries[i-1].get("basis") == "surah_name" and entries[i-1].get("surah_number") == i for i in range(1, 115)), "Numbers 1-114 must map to surah order"
+assert all(entries[i-1].get("basis") == "baqarah_ayah" and entries[i-1].get("surah_number") == 2 and entries[i-1].get("ayah_number") == i and entries[i-1].get("ayah_text_uthmani") and entries[i-1].get("meaning_fa") for i in range(115, 287)), "Numbers 115-286 must map to sourced Baqarah ayahs and translations"
+assert len(quran_data.get("review_groups", [])) == 15, "Expected fifteen review groups"
+assert quran_data["review_groups"][-1]["start"] == 281 and quran_data["review_groups"][-1]["end"] == 286, "Final review group must cover 281-286"
+assert "quran-memory-data.js" in quran_page.read_text(encoding="utf-8"), "Quran memory page must load the offline data bundle"
+with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8") as tmp:
+    tmp.write(quran_bundle.read_text(encoding="utf-8"))
+    tmp.flush()
+    subprocess.run(["node", "--check", tmp.name], check=True)
+
 print(f"OK: {len(GAMES)} games, {len(EXTRA)} support pages, local links, launcher icon and {checked} JavaScript blocks validated.")
