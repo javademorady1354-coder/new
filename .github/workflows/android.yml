@@ -1,4 +1,4 @@
-name: Build Android APKs
+name: Build Android APKs (including Music Education)
 
 on:
   workflow_dispatch:
