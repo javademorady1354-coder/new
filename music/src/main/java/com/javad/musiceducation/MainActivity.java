@@ -13,6 +13,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
+    // Music education content is bundled locally for offline reading.
     private WebView webView;
 
     @Override
