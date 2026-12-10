@@ -1,5 +1,8 @@
 name: Build standalone Music Study APK
 
+permissions:
+  contents: write
+
 on:
   workflow_dispatch:
   push:
@@ -41,3 +44,12 @@ jobs:
           path: music-study/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
+      - name: Publish public APK release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: music-study-${{ github.run_number }}
+          name: Music Study APK build ${{ github.run_number }}
+          files: music-study/app/build/outputs/apk/debug/app-debug.apk
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
