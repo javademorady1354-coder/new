@@ -25,7 +25,7 @@ li{margin:5px 0}p{margin:8px 0}.hidden{display:none}mark{background:#ffe27a;colo
 <button onclick="window.print()">چاپ / ذخیره PDF</button>
 <button onclick="changeFont(2)">A+ بزرگ‌تر</button><button onclick="changeFont(-2)">A− کوچک‌تر</button>
 <input id="searchBox" type="search" placeholder="جستجو در متن…">
-<button onclick="searchText()">⌕ جستجو</button><button onclick="clearSearch()">پاک‌کردن</button>
+<button type="button" onclick="searchText()" aria-label="جستجو">🔍 جستجو</button><button type="button" onclick="clearSearch()">پاک‌کردن</button><span id="searchStatus" class="muted" role="status" aria-live="polite"></span>
 </div>
 <main id="top">
 <header class="hero"><div class="symbol">🎼</div><h1>دنیای موسیقی</h1><p class="muted">نگاهی کوتاه و نگاهی جامع به موسیقی؛ از علم و علوم اعصاب تا آیات و روایات و دیدگاه مراجع عظام تقلید</p></header>
@@ -143,14 +143,49 @@ li{margin:5px 0}p{margin:8px 0}.hidden{display:none}mark{background:#ffe27a;colo
 <script>
 let baseSize=17;
 function changeFont(d){baseSize=Math.max(14,Math.min(25,baseSize+d));document.body.style.fontSize=baseSize+'px'}
-function clearSearch(){document.getElementById('searchBox').value='';document.querySelectorAll('mark[data-hit]').forEach(m=>m.replaceWith(document.createTextNode(m.textContent)))}
-function searchText(){
- clearSearch();const q=document.getElementById('searchBox').value.trim();if(!q)return;
- const walker=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&!['SCRIPT','STYLE','INPUT','BUTTON','A','MARK'].includes(n.parentElement.tagName)&&n.nodeValue.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});
- let nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);let first=null;
- for(const n of nodes){const s=n.nodeValue;const i=s.toLocaleLowerCase('fa').indexOf(q.toLocaleLowerCase('fa'));if(i>=0){const frag=document.createDocumentFragment();frag.append(s.slice(0,i));const m=document.createElement('mark');m.dataset.hit='1';m.textContent=s.slice(i,i+q.length);frag.append(m);frag.append(s.slice(i+q.length));n.replaceWith(frag);if(!first)first=m}}
- if(first)first.scrollIntoView({behavior:'smooth',block:'center'});else alert('عبارت موردنظر پیدا نشد.');
+function normalizeSearchText(value){
+ return value.normalize('NFC').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\u064B-\u065F\u0670]/g,'').replace(/[\u200c\u200f\u202a-\u202e]/g,'').toLocaleLowerCase('fa');
 }
-document.getElementById('searchBox').addEventListener('keydown',e=>{if(e.key==='Enter')searchText()});
+function clearSearch(){
+ const box=document.getElementById('searchBox');if(box)box.value='';
+ document.querySelectorAll('mark[data-hit]').forEach(m=>m.replaceWith(document.createTextNode(m.textContent)));
+ const status=document.getElementById('searchStatus');if(status)status.textContent='';
+}
+function searchText(){
+ clearSearch();
+ const box=document.getElementById('searchBox');
+ const q=normalizeSearchText(box.value.trim());
+ const status=document.getElementById('searchStatus');
+ if(!q){status.textContent='عبارت جستجو را وارد کنید.';box.focus();return}
+ const root=document.querySelector('main');
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{
+  acceptNode(n){
+   const p=n.parentElement;
+   if(!p||p.closest('.toolbar')||['SCRIPT','STYLE','INPUT','BUTTON','MARK'].includes(p.tagName)||!n.nodeValue.trim())return NodeFilter.FILTER_REJECT;
+   return NodeFilter.FILTER_ACCEPT;
+  }
+ });
+ const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ for(const n of nodes){
+  const original=n.nodeValue;
+  const normalized=normalizeSearchText(original);
+  const index=normalized.indexOf(q);
+  if(index<0)continue;
+  const before=original.slice(0,index);
+  const matched=original.slice(index,index+q.length);
+  if(!matched)continue;
+  const frag=document.createDocumentFragment();
+  if(before)frag.append(document.createTextNode(before));
+  const mark=document.createElement('mark');
+  mark.dataset.hit='1';mark.textContent=matched;frag.append(mark);
+  const after=original.slice(index+q.length);if(after)frag.append(document.createTextNode(after));
+  n.replaceWith(frag);
+  mark.scrollIntoView({behavior:'smooth',block:'center'});
+  status.textContent='عبارت پیدا شد.';
+  return;
+ }
+ status.textContent='عبارت موردنظر پیدا نشد.';
+}
+document.getElementById('searchBox').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchText()}});
 </script>
 </body></html>
