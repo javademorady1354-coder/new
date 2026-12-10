@@ -1,9 +1,13 @@
 package ir.esra.musicstudy
 
 import android.app.Activity
+import android.content.Context
 import android.graphics.Color
 import android.os.Bundle
+import android.print.PrintAttributes
+import android.print.PrintManager
 import android.view.ViewGroup
+import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -26,6 +30,7 @@ class MainActivity : Activity() {
             settings.domStorageEnabled = true
             settings.allowFileAccess = true
             settings.allowContentAccess = false
+            addJavascriptInterface(PrintBridge(), "AndroidPrint")
             webViewClient = WebViewClient()
             webChromeClient = WebChromeClient()
         }
@@ -34,6 +39,21 @@ class MainActivity : Activity() {
             page.loadUrl("file:///android_asset/index.html")
         } else {
             page.restoreState(savedInstanceState)
+        }
+    }
+
+    private inner class PrintBridge {
+        @JavascriptInterface
+        fun printPage() {
+            runOnUiThread {
+                val printManager = getSystemService(Context.PRINT_SERVICE) as PrintManager
+                val adapter = page.createPrintDocumentAdapter("گزارش مطالعه موسیقی")
+                printManager.print(
+                    "چاپ کتابچه موسیقی",
+                    adapter,
+                    PrintAttributes.Builder().build()
+                )
+            }
         }
     }
 
