@@ -1,5 +1,8 @@
 name: Build Android APKs (including Music Education)
 
+permissions:
+  contents: write
+
 on:
   workflow_dispatch:
   push:
@@ -44,3 +47,13 @@ jobs:
         with:
           name: Music-Education-Javad-Moradi-Tayoula-debug
           path: music/build/outputs/apk/debug/music-debug.apk
+
+      - name: Publish Music Education APK release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: music-neuroscience-${{ github.run_number }}
+          name: "اسلام و علوم اعصاب - نسخه ${{ github.run_number }}"
+          files: music/build/outputs/apk/debug/music-debug.apk
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
