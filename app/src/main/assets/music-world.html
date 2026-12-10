@@ -147,36 +147,66 @@ function normalizeWithMap(value){
  let normalized='',starts=[],ends=[];
  for(let i=0;i<value.length;){
   const cp=value.codePointAt(i),ch=String.fromCodePoint(cp),next=i+ch.length;
-  let part=ch.normalize('NFC').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\u064B-\u065F\u0670]/g,'').replace(/[\u200c\u200f\u202a-\u202e]/g,'').toLocaleLowerCase('fa');
+  const part=ch.normalize('NFC').replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[\u064B-\u065F\u0670]/g,'').replace(/[\u200c\u200f\u202a-\u202e]/g,'').toLowerCase();
   for(const out of part){normalized+=out;starts.push(i);ends.push(next)}
   i=next;
  }
  return {normalized,starts,ends};
 }
-function clearSearch(){
- const box=document.getElementById('searchBox');if(box)box.value='';
+function removeHighlights(){
  document.querySelectorAll('mark[data-hit]').forEach(m=>m.replaceWith(document.createTextNode(m.textContent)));
+}
+function clearSearch(){
+ removeHighlights();
+ const box=document.getElementById('searchBox');if(box)box.value='';
  const status=document.getElementById('searchStatus');if(status)status.textContent='';
 }
 function searchText(){
- clearSearch();
- const box=document.getElementById('searchBox'),q=normalizeWithMap(box.value.trim()).normalized,status=document.getElementById('searchStatus');
- if(!q){status.textContent='عبارت جستجو را وارد کنید.';box.focus();return}
- const walker=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT,{
-  acceptNode(n){const p=n.parentElement;if(!p||p.closest('.toolbar')||['SCRIPT','STYLE','INPUT','BUTTON','MARK'].includes(p.tagName)||!n.nodeValue.trim())return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT}
- });
- const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
- for(const n of nodes){
-  const original=n.nodeValue,{normalized,starts,ends}=normalizeWithMap(original),idx=normalized.indexOf(q);
-  if(idx<0)continue;
-  const from=starts[idx],to=ends[idx+q.length-1];if(from===undefined||to===undefined)continue;
-  const frag=document.createDocumentFragment();if(from)frag.append(document.createTextNode(original.slice(0,from)));
-  const mark=document.createElement('mark');mark.dataset.hit='1';mark.textContent=original.slice(from,to);frag.append(mark);
-  if(to<original.length)frag.append(document.createTextNode(original.slice(to)));
-  n.replaceWith(frag);mark.scrollIntoView({behavior:'smooth',block:'center'});status.textContent='عبارت پیدا شد.';return;
+ const box=document.getElementById('searchBox');
+ const status=document.getElementById('searchStatus');
+ if(!box||!status)return;
+ const query=normalizeWithMap(box.value.trim()).normalized;
+ removeHighlights();
+ if(!query){status.textContent='عبارت جستجو را وارد کنید.';box.focus();return}
+ try{
+  const root=document.querySelector('main');
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{
+   acceptNode(n){
+    const p=n.parentElement;
+    if(!p||p.closest('.toolbar')||['SCRIPT','STYLE','INPUT','BUTTON','MARK'].includes(p.tagName)||!n.nodeValue.trim())return NodeFilter.FILTER_REJECT;
+    return NodeFilter.FILTER_ACCEPT;
+   }
+  });
+  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+  for(const n of nodes){
+   const original=n.nodeValue;
+   const mapped=normalizeWithMap(original);
+   let idx=mapped.normalized.indexOf(query);
+   if(idx<0)continue;
+   const from=mapped.starts[idx],to=mapped.ends[idx+query.length-1];
+   if(from===undefined||to===undefined)continue;
+   const frag=document.createDocumentFragment();
+   if(from>0)frag.append(document.createTextNode(original.slice(0,from)));
+   const mark=document.createElement('mark');
+   mark.dataset.hit='1';mark.textContent=original.slice(from,to);frag.append(mark);
+   if(to<original.length)frag.append(document.createTextNode(original.slice(to)));
+   n.replaceWith(frag);
+   mark.scrollIntoView({behavior:'smooth',block:'center'});
+   status.textContent='عبارت پیدا شد.';
+   return;
+  }
+  status.textContent='عبارت موردنظر پیدا نشد.';
+ }catch(error){
+  status.textContent='خطا در جستجو؛ لطفاً دوباره تلاش کنید.';
  }
- status.textContent='عبارت موردنظر پیدا نشد.';
 }
-document.getElementById('searchBox').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchText()}});
+document.addEventListener('DOMContentLoaded',()=>{
+ const box=document.getElementById('searchBox');
+ const button=document.querySelector('button[aria-label="جستجو"]');
+ const clear=document.querySelector('button[onclick="clearSearch()"]');
+ if(button)button.addEventListener('click',searchText);
+ if(clear)clear.addEventListener('click',clearSearch);
+ if(box)box.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchText()}});
+});
 </script>
 </body></html>
