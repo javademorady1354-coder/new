@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=3">
+<meta name="theme-color" content="#101827">
+<title>کلاس تندخوانی | موسیقی</title>
+<style>
+:root{color-scheme:dark;--bg:#101827;--panel:#1a293d;--panel2:#223650;--line:#3a506b;--ink:#f4f7fb;--muted:#b3c0d0;--gold:#e4bd69;--green:#70d5b0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#2b405b 0,var(--bg) 520px);color:var(--ink);font:21px/2 Tahoma,Arial,sans-serif}
+main{width:min(100% - 28px,820px);margin:auto;padding:20px 0 48px}
+header{text-align:center;padding:24px 12px}.icon{font-size:58px}h1{color:var(--gold);font-size:1.55em;line-height:1.6;margin:4px 0}.lead{color:var(--green);font-weight:bold;font-size:1.08em}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:17px 20px;margin:15px 0}
+h2{font-size:1.05em;color:var(--gold);margin:5px 0 10px}
+ul{padding-right:1.3em}li{margin:6px 0}
+.contact{background:linear-gradient(145deg,#2c3b4e,#1a293d);border:1px solid var(--gold);border-radius:17px;padding:18px;text-align:center;margin:20px 0}
+.phone{font-size:1.35em;color:var(--green);font-weight:bold;direction:ltr;unicode-bidi:embed;display:inline-block}
+.name{font-weight:bold;color:#ffe1a0}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:14px 0}
+a.btn,button{display:inline-block;border:1px solid var(--gold);border-radius:11px;background:var(--panel2);color:var(--ink);padding:8px 14px;font:inherit;font-size:.75em;text-decoration:none}
+.back{display:block;text-align:center;margin:22px auto 0;color:var(--gold);text-decoration:none;font-size:.82em}
+.note{font-size:.76em;color:var(--muted)}
+@media print{body{background:white;color:#111;font-size:16pt}.actions,.back{display:none}.panel,.contact{break-inside:avoid;background:#f7f7f7;color:#111}}
+</style>
+</head>
+<body><main>
+<header><div class="icon">📚✨</div><h1>کلاس تندخوانی</h1><div class="lead">تندتر بخون، بیشتر یاد بگیر!</div></header>
+<section class="panel">
+<p>سلام رفیق! تا حالا شده یه کتاب یا جزوه رو باز کنی و بعد از ده دقیقه ببینی هنوز همون صفحه اولی؟ 😅 خب، خبر خوب اینه که این مشکل حل شدنیه!</p>
+<p>ما تو قم یه کلاس تندخوانی داریم که برای همه رده‌های سنی برگزار می‌شه — از نوجوون و دانش‌آموز و کنکوری گرفته تا دانشجو و حتی بزرگسال‌هایی که دوست دارن بیشتر و سریع‌تر بخونن.</p>
+</section>
+<section class="panel">
+<h2>توی این کلاس چی یاد می‌گیری؟</h2>
+<ul>
+<li>تمرین‌های عملی برای افزایش سرعت چشم و مطالعه</li>
+<li>تکنیک‌های درک مطلب؛ یعنی سریع بخونی و بفهمی</li>
+<li>ترک عادت‌های کندخوانی مثل بلندخوانی ذهنی و برگشت چشم</li>
+<li>یه برنامه تمرینی که با شرایط خودت جور باشه</li>
+</ul>
+</section>
+<section class="panel">
+<p>⏰ وقتت طلاست، پس بیا یاد بگیریم چطور بهتر ازش استفاده کنیم.</p>
+<p>📌 ظرفیت محدوده، پس اگه دوست داشتی زودتر جا رزرو کن.</p>
+</section>
+<section class="contact">
+<h2>ثبت‌نام و اطلاعات بیشتر</h2>
+<p>📞 <a class="phone" href="tel:09354174937">۰۹۳۵۴۱۷۴۹۳۷</a></p>
+<p class="name">جواد مرادی طیولا</p>
+<p>آیدی ما در ایتا و بله:</p>
+<p><b dir="ltr">@yafatematozzahraeshfaeelana</b></p>
+<div class="actions">
+<a class="btn" href="https://eitaa.com/yafatematozzahraeshfaeelana" target="_blank" rel="noopener">پیام در ایتا</a>
+<a class="btn" href="https://ble.ir/yafatematozzahraeshfaeelana" target="_blank" rel="noopener">پیام در بله</a>
+<button type="button" onclick="copyText('۰۹۳۵۴۱۷۴۹۳۷')">کپی شماره</button>
+<button type="button" onclick="copyText('@yafatematozzahraeshfaeelana')">کپی آیدی</button>
+</div>
+<p class="note">برای ثبت‌نام، از طریق ایتا یا بله پیام بده.</p>
+</section>
+<a class="back" href="index.html">↑ بازگشت به فهرست اصلی</a>
+</main>
+<script>
+function copyText(value){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(value).then(()=>alert('کپی شد')).catch(()=>fallbackCopy(value));}else{fallbackCopy(value);}}
+function fallbackCopy(value){const t=document.createElement('textarea');t.value=value;document.body.appendChild(t);t.select();try{document.execCommand('copy');alert('کپی شد');}catch(e){alert(value);}t.remove();}
+</script>
+</body></html>
