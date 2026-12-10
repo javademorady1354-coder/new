@@ -41,10 +41,10 @@ body.light{--bg:#fffdf7;--panel:#f3efe4;--panel2:#e8e1d2;--text:#172333;--muted:
 <p class="muted">این برنامه بدون نیاز به اینترنت قابل مطالعه است. برای خوانایی بیشتر، اندازه قلم از ابتدا درشت انتخاب شده است.</p>
 </div></header>
 <nav class="controls" aria-label="تنظیمات مطالعه">
-<button onclick="changeFont(2)">درشت‌تر +</button><button onclick="changeFont(-2)">کوچک‌تر −</button><button onclick="document.body.classList.toggle('light')">تغییر زمینه</button><button onclick="if(window.AndroidPrint){AndroidPrint.printPage()}else{window.print()}">چاپ</button>
+<button onclick="changeFont(2)">درشت‌تر +</button><button onclick="changeFont(-2)">کوچک‌تر −</button><button onclick="document.body.classList.toggle('light')">تغییر زمینه</button><button type="button" id="printButton" onclick="printBooklet()">چاپ کتابچه</button>
 </nav>
 <main class="wrap">
-<section class="toc" id="toc"><h2 style="margin-top:0">فهرست مطالب</h2><p class="muted">برای مطالعه هر موضوع، عنوان آن را انتخاب کنید. در پایان هر فصل، پیوند بازگشت به همین فهرست قرار دارد.</p><ol><li><a href="#intro">مقدمه و تعریف موسیقی</a></li><li><a href="#science">فواید موسیقی و علوم اعصاب</a></li><li><a href="#harms">آسیب‌ها و محدودیت‌ها</a></li><li><a href="#quran">موسیقی در قرآن کریم</a></li><li><a href="#hadith">روایات و ملاحظات حدیثی</a></li><li><a href="#fiqh">تقسیم‌بندی فقهی حلال و حرام</a></li><li><a href="#scholars">دیدگاه فقیهان معاصر</a></li><li><a href="#jafari">دیدگاه علامه جعفری</a></li><li><a href="#compare">مقایسه علم و دین</a></li><li><a href="#chapter10">فصل 10: انواع موسیقی و معیار ارزیابی سبک‌ها</a></li><li><a href="#chapter11">فصل 11: چارچوب عملی برای ارزیابی یک قطعه موسیقی</a></li><li><a href="#chapter12">فصل 12: موسیقی و کمال انسانی</a></li><li><a href="#chapter13">فصل 13: موسیقی، حافظه، یادگیری و تمرکز</a></li><li><a href="#chapter14">فصل 14: آموزش ذهن از راه یادگیری فعال موسیقی</a></li><li><a href="#chapter15">فصل 15: موسیقی و کودکان و نوجوانان</a></li><li><a href="#chapter16">فصل 16: موسیقی، حواس‌پرتی و مدیریت زمان</a></li><li><a href="#chapter17">فصل 17: موسیقی‌درمانی و کاربردهای سلامت</a></li><li><a href="#chapter18">فصل 18: موسیقی، فرهنگ و جامعه</a></li><li><a href="#chapter19">فصل 19: موسیقی در تمدن اسلامی و ایرانی</a></li><li><a href="#chapter20">فصل 20: تاریخ موسیقی ایرانی و دستگاه‌ها</a></li><li><a href="#chapter21">فصل 21: موسیقی و عرفان اسلامی</a></li><li><a href="#chapter22">فصل 22: موسیقی و اخلاق اسلامی</a></li><li><a href="#chapter23">فصل 23: موسیقی و اصول استنباط فقهی</a></li><li><a href="#chapter24">فصل 24: بررسی فقهی نمونه‌های زندگی امروز</a></li><li><a href="#chapter25">فصل 25: پاسخ به پرسش‌ها و شبهات دشوار</a></li><li><a href="#chapter26">فصل 26: موسیقی، عقل، اراده و شخصیت</a></li><li><a href="#chapter27">فصل 27: فطرت، زیبایی و فلسفه موسیقی</a></li><li><a href="#chapter28">فصل 28: موسیقی و تربیت انسان شایسته</a></li><li><a href="#chapter29">فصل 29: نقد استدلال‌های موافقان و مخالفان موسیقی</a></li><li><a href="#chapter30">فصل 30: بررسی تفصیلی روایات شیعه درباره غنا</a></li><li><a href="#chapter31">فصل 31: معنای تاریخی غنا و تفاوت آن با موسیقی امروز</a></li><li><a href="#chapter32">فصل 32: موسیقی در جهان معاصر؛ رسانه و هوش مصنوعی</a></li><li><a href="#chapter33">فصل 33: حقوق هنرمندان، کپی‌رایت و مسئولیت اخلاقی</a></li><li><a href="#chapter34">فصل 34: روش پژوهش، سنجش منابع و نتیجه نهایی</a></li><li><a href="#conclusion">جمع‌بندی نهایی و منابع</a></li></ol></section>
+<section class="toc" id="toc"><h2 style="margin-top:0">فهرست مطالب</h2><p class="muted">برای مطالعه هر موضوع، عنوان آن را انتخاب کنید. در پایان هر فصل، پیوند بازگشت به همین فهرست قرار دارد.</p><ol><li><a href="#intro">مقدمه و تعریف موسیقی</a></li><li><a href="#science">فواید موسیقی و علوم اعصاب</a></li><li><a href="#harms">آسیب‌ها و محدودیت‌ها</a></li><li><a href="#quran">موسیقی در قرآن کریم</a></li><li><a href="#hadith">روایات و ملاحظات حدیثی</a></li><li><a href="#fiqh">تقسیم‌بندی فقهی حلال و حرام</a></li><li><a href="#scholars">دیدگاه فقیهان معاصر</a></li><li><a href="#jafari">دیدگاه علامه جعفری</a></li><li><a href="#compare">مقایسه علم و دین</a></li><li><a href="#chapter10">فصل 10: انواع موسیقی و معیار ارزیابی سبک‌ها</a></li><li><a href="#chapter11">فصل 11: چارچوب عملی برای ارزیابی یک قطعه موسیقی</a></li><li><a href="#chapter12">فصل 12: موسیقی و کمال انسانی</a></li><li><a href="#chapter13">فصل 13: موسیقی، حافظه، یادگیری و تمرکز</a></li><li><a href="#chapter14">فصل 14: آموزش ذهن از راه یادگیری فعال موسیقی</a></li><li><a href="#chapter15">فصل 15: موسیقی و کودکان و نوجوانان</a></li><li><a href="#chapter16">فصل 16: موسیقی، حواس‌پرتی و مدیریت زمان</a></li><li><a href="#chapter17">فصل 17: موسیقی‌درمانی و کاربردهای سلامت</a></li><li><a href="#chapter18">فصل 18: موسیقی، فرهنگ و جامعه</a></li><li><a href="#chapter19">فصل 19: موسیقی در تمدن اسلامی و ایرانی</a></li><li><a href="#chapter20">فصل 20: تاریخ موسیقی ایرانی و دستگاه‌ها</a></li><li><a href="#chapter21">فصل 21: موسیقی و عرفان اسلامی</a></li><li><a href="#chapter22">فصل 22: موسیقی و اخلاق اسلامی</a></li><li><a href="#chapter23">فصل 23: موسیقی و اصول استنباط فقهی</a></li><li><a href="#chapter24">فصل 24: بررسی فقهی نمونه‌های زندگی امروز</a></li><li><a href="#chapter25">فصل 25: پاسخ به پرسش‌ها و شبهات دشوار</a></li><li><a href="#chapter26">فصل 26: موسیقی، عقل، اراده و شخصیت</a></li><li><a href="#chapter27">فصل 27: فطرت، زیبایی و فلسفه موسیقی</a></li><li><a href="#chapter28">فصل 28: موسیقی و تربیت انسان شایسته</a></li><li><a href="#chapter29">فصل 29: نقد استدلال‌های موافقان و مخالفان موسیقی</a></li><li><a href="#chapter30">فصل 30: بررسی تفصیلی روایات شیعه درباره غنا</a></li><li><a href="#chapter31">فصل 31: معنای تاریخی غنا و تفاوت آن با موسیقی امروز</a></li><li><a href="#chapter32">فصل 32: موسیقی در جهان معاصر؛ رسانه و هوش مصنوعی</a></li><li><a href="#chapter33">فصل 33: حقوق هنرمندان، کپی‌رایت و مسئولیت اخلاقی</a></li><li><a href="#chapter34">فصل 34: روش پژوهش، سنجش منابع و نتیجه نهایی</a></li><li><a href="#conclusion">جمع‌بندی نهایی و منابع</a></li></ol><p class="back-to-toc"><a href="#toc">↑ بازگشت به فهرست مطالب</a></p></section>
 
 <section id="intro"><h2>۱. مقدمه: موسیقی چیست؟</h2>
 <p>موسیقی از پدیده‌های دیرینه زندگی بشر است. انسان در فرهنگ‌های گوناگون از صدا، نغمه، ریتم و آواز برای بیان احساسات، روایت تجربه‌ها، مراسم اجتماعی، هنر و آموزش بهره برده است. موسیقی می‌تواند بر احساس، توجه، حافظه، حرکت و روابط اجتماعی اثر بگذارد؛ اما آثار آن به نوع موسیقی، محتوای کلام، شدت و مدت شنیدن، وضعیت شنونده و موقعیت استفاده وابسته است.</p>
@@ -367,6 +367,24 @@ body.light{--bg:#fffdf7;--panel:#f3efe4;--panel2:#e8e1d2;--text:#172333;--muted:
 </main>
 <footer><div class="wrap">تهیه و تدوین: جواد مرادی طیولا | نسخه کامل پژوهشی مستقل آفلاین اندروید | مطالعه، آموزش و پژوهش</div></footer>
 <script>
-let base=23;function changeFont(d){base=Math.max(17,Math.min(34,base+d));document.body.style.fontSize=base+'px';}
+let base=23;
+function changeFont(d){base=Math.max(17,Math.min(34,base+d));document.body.style.fontSize=base+'px';}
+function printBooklet(){
+  const button=document.getElementById('printButton');
+  if(button){button.disabled=true;button.textContent='آماده‌سازی چاپ…';}
+  try{
+    if(window.AndroidPrint && typeof window.AndroidPrint.printPage==='function'){
+      window.AndroidPrint.printPage();
+    }else{
+      window.print();
+    }
+  }catch(error){
+    window.print();
+  }finally{
+    window.setTimeout(function(){
+      if(button){button.disabled=false;button.textContent='چاپ کتابچه';}
+    },1200);
+  }
+}
 </script>
 </body></html>
