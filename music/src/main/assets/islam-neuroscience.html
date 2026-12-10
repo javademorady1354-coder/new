@@ -23,6 +23,7 @@ h1{font-size:25px;line-height:1.8;margin:8px 0;color:var(--gold)}
 button,.btn{border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--ink);padding:7px 12px;font:inherit;font-size:12px;cursor:pointer;text-decoration:none}
 button:active{transform:scale(.97)}
 input[type=search]{width:min(100%,260px);border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);padding:9px 12px;font:inherit;font-size:13px}
+#searchButton{font-size:19px;min-width:42px;padding:5px 10px}#searchStatus{font-size:11px;color:var(--gold);min-width:90px}.search-hit{background:#ffdf65!important;color:#172333!important;border-radius:4px;padding:0 2px;box-shadow:0 0 0 2px #ffdf65}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:12px 0 20px}
 .tile{display:block;text-decoration:none;text-align:center;padding:15px 9px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(145deg,var(--panel2),var(--panel));color:var(--ink);min-height:110px}
 .tile span{display:block;font-size:27px}
@@ -58,6 +59,9 @@ a{color:var(--accent);overflow-wrap:anywhere}
 </header>
 <div class="toolbar no-print">
 <input id="search" type="search" placeholder="جست‌وجو در مطالب..." aria-label="جست‌وجو">
+<button id="searchButton" type="button" aria-label="جست‌وجو" title="جست‌وجو">🔍</button>
+<span id="searchStatus" class="muted" role="status" aria-live="polite"></span>
+<button id="backPrevious" type="button">↩ بازگشت به صفحه قبل</button>
 <button id="smaller" type="button">− قلم</button>
 <button id="larger" type="button">+ قلم</button>
 <button id="theme" type="button">روشن / تیره</button>
@@ -238,9 +242,41 @@ document.getElementById('checkUpdate').addEventListener('click',async function()
   status.textContent=e.message==='NO_RELEASE'?'هنوز نسخهٔ منتشرشده‌ای پیدا نشد.':e.message==='NO_APK'?'فایل نصب در انتشار اخیر موجود نیست.':'بررسی انجام نشد؛ اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.';
  }finally{this.disabled=false;}
 });
-document.getElementById('search').addEventListener('input',function(){
-const q=this.value.trim().toLocaleLowerCase('fa');
-document.querySelectorAll('section[data-searchable]').forEach(s=>{s.classList.toggle('hidden',q && !s.innerText.toLocaleLowerCase('fa').includes(q));});
+function clearSearchHighlights(){
+ document.querySelectorAll('mark.search-hit').forEach(mark=>mark.replaceWith(document.createTextNode(mark.textContent)));
+}
+function searchBook(){
+ const input=document.getElementById('search');
+ const status=document.getElementById('searchStatus');
+ const term=(input.value||'').trim();
+ clearSearchHighlights();
+ if(!term){status.textContent='عبارتی وارد کنید';input.focus();return;}
+ const root=document.querySelector('main');
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(node){
+  if(!node.nodeValue.trim()||node.parentElement.closest('script,style,mark,button,input,textarea,.toolbar,.grid'))return NodeFilter.FILTER_REJECT;
+  return NodeFilter.FILTER_ACCEPT;
+ }});
+ const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ let total=0,first=null;
+ nodes.forEach(function(node){
+  const value=node.nodeValue,lower=value.toLocaleLowerCase('fa'),needle=term.toLocaleLowerCase('fa');
+  let pos=0,found=lower.indexOf(needle,pos);if(found<0)return;
+  const frag=document.createDocumentFragment();
+  while(found>=0){
+   frag.appendChild(document.createTextNode(value.slice(pos,found)));
+   const mark=document.createElement('mark');mark.className='search-hit';mark.textContent=value.slice(found,found+term.length);
+   frag.appendChild(mark);if(!first)first=mark;total++;pos=found+term.length;found=lower.indexOf(needle,pos);
+  }
+  frag.appendChild(document.createTextNode(value.slice(pos)));node.parentNode.replaceChild(frag,node);
+ });
+ if(first){status.textContent=total+' مورد پیدا شد';first.scrollIntoView({behavior:'smooth',block:'center'});}
+ else{status.textContent='موردی پیدا نشد';}
+}
+document.getElementById('searchButton').addEventListener('click',searchBook);
+document.getElementById('search').addEventListener('keydown',function(e){if(e.key==='Enter')searchBook();});
+document.getElementById('backPrevious').addEventListener('click',function(){
+ if(window.history.length>1)window.history.back();
+ else window.location.href='scientific-islamic.html';
 });
 })();
 </script>
