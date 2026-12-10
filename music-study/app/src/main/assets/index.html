@@ -31,18 +31,27 @@ body.light{--bg:#fffdf7;--panel:#f3efe4;--panel2:#e8e1d2;--text:#172333;--muted:
 .back-to-home{margin:28px 0 12px;padding:12px 15px;background:var(--panel2);border:1px solid var(--gold);border-radius:12px;text-align:center;font-size:.88em}.back-to-home a{font-weight:bold;text-decoration:none}
 
 .toc ol{columns:1;column-gap:28px}.toc li{break-inside:avoid;padding:2px 0}.toc a{text-decoration:none}.toc a:hover{text-decoration:underline;color:#ffe1a0}.back-to-home{scroll-margin-top:80px}
+
+.search-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:center;width:100%;max-width:680px}
+.search-tools input{flex:1;min-width:170px;max-width:440px;background:var(--panel);color:var(--text);border:1px solid var(--gold);border-radius:10px;padding:9px 12px;font-size:16px;direction:rtl}
+.search-tools button{font-size:20px;padding:5px 12px}
+.search-tools #searchStatus{font-size:14px;color:var(--gold);min-width:100px}
+.previous-page{font-size:15px}
+.search-hit{background:#ffdf65!important;color:#172333!important;border-radius:4px;padding:0 2px;box-shadow:0 0 0 2px #ffdf65}
 </style>
 </head>
 <body>
 <header id="home"><div class="wrap">
 <div class="kicker">پژوهش آموزشی | نسخه کامل پژوهشی، مستقل و آفلاین</div>
 <h1>موسیقی؛ فواید، آسیب‌ها و معیارهای حلال و حرام</h1>
-<p>بررسی از دیدگاه علم، علوم اعصاب، قرآن کریم، روایات، فقه اسلامی و اندیشه علامه محمدتقی جعفری</p>
+<p>علم، علوم اعصاب، قرآن کریم، روایات، فقه اسلامی و اندیشه علامه محمدتقی جعفری</p>
 <div class="author"><strong>تهیه و تدوین: جواد مرادی طیولا</strong><br>نام تهیه‌کننده و مالک اثر</div>
 <p class="muted">این برنامه بدون نیاز به اینترنت قابل مطالعه است. برای خوانایی بیشتر، اندازه قلم از ابتدا درشت انتخاب شده است.</p>
 </div></header>
 <nav class="controls" aria-label="تنظیمات مطالعه">
-<button onclick="changeFont(2)">درشت‌تر +</button><button onclick="changeFont(-2)">کوچک‌تر −</button><button onclick="document.body.classList.toggle('light')">تغییر زمینه</button><button type="button" id="printButton" onclick="printBooklet()">چاپ کتابچه</button>
+<button type="button" onclick="changeFont(2)">درشت‌تر +</button><button type="button" onclick="changeFont(-2)">کوچک‌تر −</button><button type="button" onclick="document.body.classList.toggle('light')">تغییر زمینه</button><button type="button" id="printButton" onclick="printBooklet()">چاپ کتابچه</button>
+<div class="search-tools" role="search"><input id="bookSearch" type="search" placeholder="جست‌وجو در متن کتابچه…" aria-label="عبارت مورد جست‌وجو"><button type="button" id="searchButton" aria-label="جست‌وجو" title="جست‌وجو" onclick="searchBook()">🔍</button><span id="searchStatus" aria-live="polite"></span></div>
+<button type="button" class="previous-page" onclick="goBackToPreviousPage()">↩ بازگشت به صفحه قبل</button>
 </nav>
 <main class="wrap">
 <section class="toc" id="toc"><h2 style="margin-top:0">فهرست مطالب</h2><p class="muted">برای مطالعه هر موضوع، عنوان آن را انتخاب کنید. در پایان هر فصل، پیوند بازگشت به صفحه اول برنامه قرار دارد.</p><ol><li><a href="#intro">مقدمه و تعریف موسیقی</a></li><li><a href="#science">فواید موسیقی و علوم اعصاب</a></li><li><a href="#harms">آسیب‌ها و محدودیت‌ها</a></li><li><a href="#quran">موسیقی در قرآن کریم</a></li><li><a href="#hadith">روایات و ملاحظات حدیثی</a></li><li><a href="#fiqh">تقسیم‌بندی فقهی حلال و حرام</a></li><li><a href="#scholars">دیدگاه فقیهان معاصر</a></li><li><a href="#jafari">دیدگاه علامه جعفری</a></li><li><a href="#compare">مقایسه علم و دین</a></li><li><a href="#chapter10">فصل 10: انواع موسیقی و معیار ارزیابی سبک‌ها</a></li><li><a href="#chapter11">فصل 11: چارچوب عملی برای ارزیابی یک قطعه موسیقی</a></li><li><a href="#chapter12">فصل 12: موسیقی و کمال انسانی</a></li><li><a href="#chapter13">فصل 13: موسیقی، حافظه، یادگیری و تمرکز</a></li><li><a href="#chapter14">فصل 14: آموزش ذهن از راه یادگیری فعال موسیقی</a></li><li><a href="#chapter15">فصل 15: موسیقی و کودکان و نوجوانان</a></li><li><a href="#chapter16">فصل 16: موسیقی، حواس‌پرتی و مدیریت زمان</a></li><li><a href="#chapter17">فصل 17: موسیقی‌درمانی و کاربردهای سلامت</a></li><li><a href="#chapter18">فصل 18: موسیقی، فرهنگ و جامعه</a></li><li><a href="#chapter19">فصل 19: موسیقی در تمدن اسلامی و ایرانی</a></li><li><a href="#chapter20">فصل 20: تاریخ موسیقی ایرانی و دستگاه‌ها</a></li><li><a href="#chapter21">فصل 21: موسیقی و عرفان اسلامی</a></li><li><a href="#chapter22">فصل 22: موسیقی و اخلاق اسلامی</a></li><li><a href="#chapter23">فصل 23: موسیقی و اصول استنباط فقهی</a></li><li><a href="#chapter24">فصل 24: بررسی فقهی نمونه‌های زندگی امروز</a></li><li><a href="#chapter25">فصل 25: پاسخ به پرسش‌ها و شبهات دشوار</a></li><li><a href="#chapter26">فصل 26: موسیقی، عقل، اراده و شخصیت</a></li><li><a href="#chapter27">فصل 27: فطرت، زیبایی و فلسفه موسیقی</a></li><li><a href="#chapter28">فصل 28: موسیقی و تربیت انسان شایسته</a></li><li><a href="#chapter29">فصل 29: نقد استدلال‌های موافقان و مخالفان موسیقی</a></li><li><a href="#chapter30">فصل 30: بررسی تفصیلی روایات شیعه درباره غنا</a></li><li><a href="#chapter31">فصل 31: معنای تاریخی غنا و تفاوت آن با موسیقی امروز</a></li><li><a href="#chapter32">فصل 32: موسیقی در جهان معاصر؛ رسانه و هوش مصنوعی</a></li><li><a href="#chapter33">فصل 33: حقوق هنرمندان، کپی‌رایت و مسئولیت اخلاقی</a></li><li><a href="#chapter34">فصل 34: روش پژوهش، سنجش منابع و نتیجه نهایی</a></li><li><a href="#conclusion">جمع‌بندی نهایی و منابع</a></li></ol><p class="back-to-home"><a href="#home">↑ بازگشت به صفحه اول</a></p></section>
@@ -392,5 +401,41 @@ function printBooklet(){
     if(button){button.disabled=false;button.textContent='چاپ کتابچه';}
   },2500);
 }
+
+function goBackToPreviousPage(){if(window.history.length>1){window.history.back();}else{document.getElementById("home").scrollIntoView({behavior:"smooth"});}}
+function clearSearchHighlights(){document.querySelectorAll("mark.search-hit").forEach(function(mark){mark.replaceWith(document.createTextNode(mark.textContent));});}
+function searchBook(){
+ const input=document.getElementById("bookSearch");
+ const status=document.getElementById("searchStatus");
+ const term=(input.value||"").trim();
+ clearSearchHighlights();
+ if(!term){status.textContent="عبارتی وارد کنید";input.focus();return;}
+ const root=document.querySelector("main");
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(node){
+   if(!node.nodeValue.trim()||node.parentElement.closest("script,style,mark,button,input,textarea"))return NodeFilter.FILTER_REJECT;
+   return NodeFilter.FILTER_ACCEPT;
+ }});
+ const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ let total=0,first=null;
+ nodes.forEach(function(node){
+   const value=node.nodeValue, lower=value.toLocaleLowerCase(), needle=term.toLocaleLowerCase();
+   let pos=0,found=lower.indexOf(needle,pos);
+   if(found<0)return;
+   const frag=document.createDocumentFragment();
+   while(found>=0){
+     frag.appendChild(document.createTextNode(value.slice(pos,found)));
+     const mark=document.createElement("mark");mark.className="search-hit";mark.textContent=value.slice(found,found+term.length);
+     frag.appendChild(mark);if(!first)first=mark;total++;pos=found+term.length;found=lower.indexOf(needle,pos);
+   }
+   frag.appendChild(document.createTextNode(value.slice(pos)));
+   node.parentNode.replaceChild(frag,node);
+ });
+ if(first){status.textContent=total+" مورد پیدا شد";first.scrollIntoView({behavior:"smooth",block:"center"});}
+ else{status.textContent="موردی پیدا نشد";}
+}
+document.addEventListener("DOMContentLoaded",function(){
+ const input=document.getElementById("bookSearch");
+ if(input)input.addEventListener("keydown",function(e){if(e.key==="Enter")searchBook();});
+});
 </script>
 </body></html>
