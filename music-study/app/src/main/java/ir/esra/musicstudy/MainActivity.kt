@@ -44,15 +44,31 @@ class MainActivity : Activity() {
 
     private inner class PrintBridge {
         @JavascriptInterface
-        fun printPage() {
-            runOnUiThread {
-                val printManager = getSystemService(Context.PRINT_SERVICE) as PrintManager
-                val adapter = page.createPrintDocumentAdapter("گزارش مطالعه موسیقی")
-                printManager.print(
-                    "چاپ کتابچه موسیقی",
-                    adapter,
-                    PrintAttributes.Builder().build()
-                )
+        fun printPage(): Boolean {
+            return try {
+                runOnUiThread {
+                    try {
+                        val printManager = getSystemService(Context.PRINT_SERVICE) as PrintManager
+                        val adapter = page.createPrintDocumentAdapter("کتابچه موسیقی")
+                        val attributes = PrintAttributes.Builder()
+                            .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                            .setResolution(PrintAttributes.Resolution("music_pdf", "PDF", 300, 300))
+                            .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                            .build()
+                        printManager.print("چاپ کتابچه موسیقی", adapter, attributes)
+                    } catch (error: Exception) {
+                        runOnUiThread {
+                            android.widget.Toast.makeText(
+                                this@MainActivity,
+                                "باز کردن چاپ ناموفق بود؛ دوباره تلاش کنید.",
+                                android.widget.Toast.LENGTH_LONG
+                            ).show()
+                        }
+                    }
+                }
+                true
+            } catch (error: Exception) {
+                false
             }
         }
     }
