@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><meta name="theme-color" content="#101827"><title>موسیقی</title>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><meta name="theme-color" content="#101827"><title>دنیای موسیقی</title>
 <style>
 :root{color-scheme:dark;--bg:#101827;--panel:#1a293d;--panel2:#223650;--line:#3a506b;--ink:#f4f7fb;--muted:#b3c0d0;--gold:#e4bd69;--accent:#70d5b0}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#2b405b 0,var(--bg) 520px);color:var(--ink);font:16px/2 Tahoma,Arial,sans-serif}
@@ -9,16 +9,16 @@ h2{font-size:19px;color:var(--gold);margin:24px 0 10px}.cards{display:grid;grid-
 #status{font-size:12px;color:var(--muted);text-align:center}footer{text-align:center;color:var(--muted);font-size:12px;margin-top:26px}
 @media(max-width:520px){.cards{grid-template-columns:1fr}.card.wide{grid-column:auto}}
 @media print{.actions{display:none}body{background:white;color:#111}.card,.hint{break-inside:avoid}}
-</style></head><body><main id="home"><header><div class="logo">♫</div><h1>موسیقی</h1><div class="sub">پژوهشی در نگاه اسلامی، علمی، فلسفی و علوم اعصاب</div><div class="owner">تهیه و تدوین: <strong>جواد مرادی طیولا</strong></div></header>
+</style></head><body><main id="home"><header><div class="logo">♫</div><h1>دنیای موسیقی</h1><div class="sub">پژوهشی در نگاه اسلامی، علمی، فلسفی و علوم اعصاب</div><div class="owner">تهیه و تدوین: <strong>جواد مرادی طیولا</strong></div></header>
 <h2>فهرست مطالب</h2><div class="cards">
 <a class="card" href="overview.html"><span class="ico">🎼</span><strong>۱. نگاهی کوتاه</strong><small>معرفی موسیقی، فواید و آسیب‌ها، اشاره‌ای به قرآن، روایات و دیدگاه علما.</small></a>
-<a class="card" href="scientific-islamic.html"><span class="ico">📚</span><strong>۲. جامع</strong><small>بررسی موسیقی از منظر اسلام با تأکید بر آیات قرآن، روایات و دیدگاه مراجع عظام تقلید؛ همچنین علوم اعصاب و علم موسیقی.</small></a>
+<a class="card" href="scientific-islamic.html"><span class="ico">📚</span><strong>۲. نگاهی جامع</strong><small>بررسی موسیقی از منظر اسلام با تأکید بر آیات قرآن، روایات و دیدگاه مراجع عظام تقلید؛ همچنین علوم اعصاب و علم موسیقی.</small></a>
 <a class="card" href="opinions.html"><span class="ico">⚖️</span><strong>۳. نظرات مراجع عظام تقلید</strong><small>دسترسی مستقل به دیدگاه‌ها و فتاوای مستند؛ همراه با پیوند منابع رسمی.</small></a>
 <a class="card wide" href="tandkhani.html"><span class="ico">📖</span><strong>۴. کلاس تندخوانی</strong><small>تندتر بخون، بیشتر یاد بگیر! معرفی کلاس تندخوانی در قم و راه‌های ثبت‌نام.</small></a>
 </div>
 <div class="actions"><button id="print" onclick="window.print()">چاپ فهرست</button><button id="checkUpdate">بررسی به‌روزرسانی</button></div><div id="status"></div>
 <div class="hint">هر بخش به‌صورت مستقل باز می‌شود. در انتهای هر بخش، پیوند بازگشت به فهرست اصلی قرار دارد. برای بررسی حکم یک قطعه مشخص، فتوای مرجع تقلید خود را ملاک قرار دهید.</div>
-<footer>نسخهٔ یکپارچهٔ برنامهٔ موسیقی</footer></main>
+<footer>نسخهٔ یکپارچهٔ برنامهٔ دنیای موسیقی</footer></main>
 <script>
 document.getElementById('checkUpdate').addEventListener('click',async function(){const s=document.getElementById('status');this.disabled=true;s.textContent='در حال بررسی نسخه‌های منتشرشده...';try{const r=await fetch('https://api.github.com/repos/javademorady1354-coder/new/releases?per_page=100',{headers:{Accept:'application/vnd.github+json'}});if(!r.ok)throw Error();const xs=await r.json();const rel=xs.filter(x=>!x.draft&&!x.prerelease&&/^music-neuroscience-/.test(x.tag_name)).sort((a,b)=>new Date(b.published_at||b.created_at)-new Date(a.published_at||a.created_at))[0];const apk=rel&&(rel.assets||[]).find(x=>x.name==='music-debug.apk');if(!apk)throw Error();s.innerHTML='نسخهٔ جدید موجود است: <a class="btn" href="'+apk.browser_download_url+'">دریافت APK</a>';}catch(e){s.textContent='بررسی به‌روزرسانی انجام نشد؛ اتصال اینترنت را بررسی کنید.';}finally{this.disabled=false;}});
 </script></body></html>
