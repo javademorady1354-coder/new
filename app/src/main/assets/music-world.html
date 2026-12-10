@@ -1,15 +1,156 @@
 <!doctype html>
-<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><title>دنیای موسیقی | ذهن برتر</title>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>دنیای موسیقی | ذهن برتر</title>
 <style>
-*{box-sizing:border-box}body{margin:0;padding:16px;background:radial-gradient(circle at top,#263d5b,#101827 70%);color:#f5f8fc;font:14px/2 Tahoma,Arial,sans-serif}main{max-width:720px;margin:auto}.back{display:inline-block;padding:7px 12px;border:1px solid #405875;border-radius:10px;background:#263b56;color:#e5effb;text-decoration:none;font-size:12px}.hero,.panel{background:#1b2a40;border:1px solid #405875;border-radius:17px;padding:17px;margin:14px 0}.hero{text-align:center}.symbol{font-size:44px}h1{font-size:25px;margin:4px}h2{font-size:17px;color:#65d6ad;margin:0 0 7px}.muted{color:#b9c9dc;font-size:12px}.links{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{display:block;padding:14px;border:1px solid #405875;border-radius:13px;background:#20344d;color:#f5f8fc;text-decoration:none}.tile b{display:block;color:#ffd166}.tile small{color:#b9c9dc;line-height:1.8}@media(max-width:440px){.links{grid-template-columns:1fr}}
-</style></head><body><main><a class="back" href="index.html">‹ بازگشت به صفحه اصلی</a>
-<header class="hero"><div class="symbol">🎼</div><h1>دنیای موسیقی</h1><p class="muted">نگاهی به موسیقی از منظر هنر، دانش، اسلام و تأثیر آن بر ذهن و روان</p></header>
-<section class="panel"><h2>نگاهی کوتاه</h2><p>آشنایی فشرده با ماهیت موسیقی، گونه‌های آن، نقش موسیقی در زندگی روزمره و پرسش‌هایی که دربارهٔ آثار آن بر انسان مطرح می‌شود.</p></section>
-<section class="panel"><h2>نگاهی جامع</h2><p>بررسی موضوعی موسیقی با رویکرد علمی و اسلامی؛ از مباحث علوم اعصاب، ادراک شنیداری، هیجان و یادگیری تا بررسی دیدگاه اسلام با تأکید بر آیات و روایات و نظرات مراجع عظام تقلید.</p><div class="links">
+*{box-sizing:border-box} :root{--bg:#101827;--panel:#1b2a40;--tile:#20344d;--fg:#f5f8fc;--muted:#bdcadd;--line:#405875;--gold:#ffd166;--green:#65d6ad}
+body{margin:0;background:radial-gradient(circle at top,#263d5b,var(--bg) 70%);color:var(--fg);font:17px/2.05 Tahoma,Arial,sans-serif}
+main{max-width:900px;margin:auto;padding:14px 16px 48px}
+.toolbar{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:9px;background:#101827ed;border-bottom:1px solid var(--line)}
+button,.back{font:inherit;color:var(--fg);background:#263b56;border:1px solid var(--line);border-radius:10px;padding:7px 12px;text-decoration:none;cursor:pointer}
+input{font:inherit;min-width:120px;flex:1;background:#17263a;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:8px}
+.hero,.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:17px;margin:14px 0}
+.hero{text-align:center}.symbol{font-size:42px}h1{font-size:26px;margin:4px}h2{font-size:21px;color:var(--green);border-bottom:1px solid var(--line);padding-bottom:6px;margin-top:1.4em}h3{font-size:18px;color:var(--gold);margin-bottom:4px}
+.muted{color:var(--muted);font-size:13px}.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px}.tile{display:block;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--tile);color:var(--fg);text-decoration:none}.tile b{display:block;color:var(--gold)}.tile small{color:var(--muted)}
+.box{background:#17263a;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:12px 0}
+li{margin:5px 0}p{margin:8px 0}.hidden{display:none}mark{background:#ffe27a;color:#17202d;border-radius:3px;padding:0 2px}.section-end{border-top:1px dashed var(--line);margin-top:22px;padding-top:10px}.toplink{color:var(--gold)}.notice{font-size:13px;color:var(--muted)}
+@media(max-width:480px){body{font-size:16px}.toolbar{gap:5px}.toolbar button,.back{font-size:13px;padding:7px 9px}h1{font-size:22px}}
+@media print{body{background:white!important;color:#111!important;font-size:12pt}.toolbar,.back,.no-print{display:none!important}.hero,.panel,.box{background:white!important;color:#111!important;border:1px solid #aaa;break-inside:avoid}h2,h3{color:#111!important}.muted,.notice{color:#333!important}a{color:#111!important;text-decoration:none}}
+</style></head>
+<body>
+<div class="toolbar no-print">
+<a class="back" href="index.html">‹ صفحه اصلی</a>
+<button onclick="window.print()">چاپ / ذخیره PDF</button>
+<button onclick="changeFont(2)">A+ بزرگ‌تر</button><button onclick="changeFont(-2)">A− کوچک‌تر</button>
+<input id="searchBox" type="search" placeholder="جستجو در متن…">
+<button onclick="searchText()">⌕ جستجو</button><button onclick="clearSearch()">پاک‌کردن</button>
+</div>
+<main id="top">
+<header class="hero"><div class="symbol">🎼</div><h1>دنیای موسیقی</h1><p class="muted">نگاهی کوتاه و نگاهی جامع به موسیقی؛ از علم و علوم اعصاب تا آیات و روایات و دیدگاه مراجع عظام تقلید</p></header>
+
+<section class="panel" id="short">
+<h2>نگاهی کوتاه</h2>
+<p>موسیقی هنر سامان‌دادن صدا، سکوت، ریتم و ملودی است. انسان‌ها در فرهنگ‌های گوناگون از موسیقی برای شادی، سوگواری، نیایش، آموزش، همراهی جمعی و آرامش استفاده کرده‌اند. اثر موسیقی یکسان و قطعی نیست؛ نوع اثر به ویژگی‌های قطعه، شرایط شنیدن، سن و تجربهٔ شنونده و هدف استفاده بستگی دارد.</p>
+<p>از نگاه علمی، موسیقی می‌تواند بر هیجان، توجه، برانگیختگی و یادآوری اثر بگذارد؛ اما جایگزین درمان پزشکی یا روش قطعی افزایش هوش و حافظه نیست. صدای بلند و استفادهٔ طولانی از هدفون نیز می‌تواند به شنوایی آسیب برساند.</p>
+<p>از نگاه فقه اسلامی، باید میان مفهوم‌هایی مانند غنا و موسیقی لهوی و نیز مصداق‌های گوناگون تفاوت گذاشت. دیدگاه فقیهان در برخی جزئیات متفاوت است؛ بنابراین حکم عملی هر فرد باید بر اساس فتوای مرجع تقلید خودش تعیین شود.</p>
+<div class="section-end"><a class="toplink" href="#top">بازگشت به فهرست این صفحه ↑</a></div>
+</section>
+
+<section class="panel" id="comprehensive">
+<h2>نگاهی جامع</h2>
+<p>این بخش، مباحث علمی و اسلامی را در کنار هم بررسی می‌کند. ابتدا آثار احتمالی موسیقی بر مغز و رفتار مرور می‌شود؛ سپس آیات و روایاتی که در بحث فقهی مطرح شده‌اند و دیدگاه‌های شماری از عالمان و مراجع توضیح داده می‌شود. گزارش دیدگاه‌ها به معنای صدور فتوا نیست.</p>
+<div class="links">
 <a class="tile" href="#science"><b>موسیقی و علوم اعصاب</b><small>شنوایی، مغز، هیجان، حافظه و یادگیری</small></a>
-<a class="tile" href="#islam"><b>موسیقی از منظر اسلام</b><small>آیات، روایات و دیدگاه مراجع</small></a>
-</div></section>
-<section class="panel" id="science"><h2>نگاه علمی و علوم اعصاب</h2><p>برای فهم اثر موسیقی باید میان نوع موسیقی، ویژگی‌های شنونده، موقعیت شنیدن و هدف استفاده تفاوت گذاشت. پژوهش‌های علمی دربارهٔ توجه، برانگیختگی، هیجان و حافظه نتایج یکسانی برای همهٔ افراد و همهٔ موقعیت‌ها نشان نمی‌دهند.</p></section>
-<section class="panel" id="islam"><h2>نگاه اسلامی</h2><p>در بررسی فقهی، صرفِ نام موسیقی یا ساز به‌تنهایی معیار کافی برای داوری نیست؛ موضوعاتی مانند غنا، موسیقی مناسب مجالس لهو و لعب و تشخیص مصداق، در بیان احکام اهمیت دارند. برای عمل شرعی باید فتوای مرجع تقلید خود فرد ملاک قرار گیرد.</p></section>
-<p class="muted" style="text-align:center">این بخش، درگاه یکپارچهٔ مطالب موسیقی در ذهن برتر است. متن کامل مقاله‌ها و پیوندهای تفصیلی پروژهٔ موسیقی باید در مرحلهٔ ادغام محتوا به این بخش منتقل شوند.</p>
-</main></body></html>
+<a class="tile" href="#quran-hadith"><b>آیات و روایات</b><small>آیات مورد استناد و گزارش روایات</small></a>
+<a class="tile" href="#scholars"><b>دیدگاه عالمان</b><small>گزارشی از دیدگاه‌های فقهی و تاریخی</small></a>
+<a class="tile" href="#maraji"><b>نظرات مراجع عظام تقلید</b><small>توجه به فتوای مرجع تقلید هر فرد</small></a>
+</div>
+</section>
+
+<section class="panel" id="science">
+<h2>۱. موسیقی و علوم اعصاب</h2>
+<h3>۱ـ۱. پردازش شنیداری در مغز</h3>
+<p>امواج صوتی پس از ورود به گوش، در ساختارهای شنوایی پردازش می‌شوند و پیام عصبی به بخش‌های مختلف مغز می‌رسد. مغز ویژگی‌هایی مانند زیر و بمی، شدت، ریتم، الگو و جهت صدا را تحلیل می‌کند. تجربهٔ موسیقی فقط شنیدن صدا نیست؛ شبکه‌هایی مرتبط با حافظه، پیش‌بینی، حرکت و هیجان نیز می‌توانند در آن مشارکت داشته باشند.</p>
+<h3>۱ـ۲. هیجان و خلق‌وخو</h3>
+<p>قطعه‌ای که برای یک نفر آرامش‌بخش است ممکن است برای فرد دیگر خنثی یا حتی ناخوشایند باشد. خاطرات شخصی، فرهنگ، سلیقه، وضعیت روانی و ویژگی‌های خود موسیقی در تجربهٔ هیجانی نقش دارند. برخی پژوهش‌ها تغییرات کوتاه‌مدت در خلق‌وخو و برانگیختگی را گزارش کرده‌اند؛ این نتایج را نباید به همهٔ افراد تعمیم داد.</p>
+<h3>۱ـ۳. حافظه و یادگیری</h3>
+<p>ریتم و ملودی گاهی به سازمان‌دهی و یادآوری اطلاعات کمک می‌کنند؛ به همین دلیل شعر و آهنگ در آموزش برخی مطالب کاربرد دارند. با این حال، موسیقی هنگام مطالعه برای همه مفید نیست: موسیقی دارای کلام یا قطعهٔ پیچیده ممکن است در تکالیف زبانی و نیازمند تمرکز، حواس‌پرتی ایجاد کند. بهتر است اثر آن بر اساس نوع تکلیف و تجربهٔ شخصی سنجیده شود.</p>
+<h3>۱ـ۴. موسیقی‌درمانی</h3>
+<p>موسیقی‌درمانیِ حرفه‌ای می‌تواند به‌عنوان مداخلهٔ کمکی در برخی برنامه‌های مراقبتی و توان‌بخشی به کار رود؛ اما جایگزین تشخیص و درمان پزشکی نیست. نتیجه به هدف درمان، وضعیت فرد و شیوهٔ اجرای برنامه وابسته است.</p>
+<h3>۱ـ۵. خواب، ورزش و پیوند اجتماعی</h3>
+<p>برخی افراد از موسیقی ملایم برای ایجاد فضای آرام پیش از خواب یا از ریتم برای همراهی فعالیت بدنی استفاده می‌کنند. آوازخوانی گروهی و فعالیت موسیقایی مشترک نیز می‌تواند تجربهٔ مشارکت اجتماعی ایجاد کند. این آثار تضمین‌شده یا یکسان برای همه نیستند.</p>
+<h3>۱ـ۶. زیان‌ها و احتیاط‌ها</h3>
+<ul>
+<li><b>بلندی صدا:</b> صدای بلند و مواجههٔ طولانی، به‌ویژه با هدفون، خطر آسیب شنوایی را افزایش می‌دهد.</li>
+<li><b>حواس‌پرتی:</b> هنگام عبور از خیابان، دوچرخه‌سواری یا فعالیت نیازمند توجه محیطی، استفاده از هدفون می‌تواند آگاهی از محیط را کاهش دهد.</li>
+<li><b>اختلال در تمرکز:</b> موسیقی کلام‌دار ممکن است هنگام خواندن یا نوشتن دشوار مزاحم باشد.</li>
+<li><b>محتوای نامناسب:</b> پیام‌های خشونت‌آمیز یا تحقیرآمیز ممکن است بر نگرش و احساس شنونده اثر بگذارند؛ اثر دقیق به عوامل متعدد وابسته است.</li>
+<li><b>افراط:</b> هر سرگرمی اگر جای خواب، درس، مسئولیت‌ها یا ارتباط‌های روزمره را بگیرد، نیازمند بازنگری در میزان استفاده است.</li>
+</ul>
+<div class="box"><b>جمع‌بندی علمی:</b> موسیقی پدیده‌ای چندبعدی است. نه می‌توان همهٔ موسیقی‌ها را مفید دانست و نه همه را زیان‌آور؛ محتوا، شدت صدا، زمان، موقعیت و ویژگی‌های شنونده اهمیت دارند.</div>
+<div class="section-end"><a class="toplink" href="#comprehensive">بازگشت به فهرست مطالب ↑</a> · <a class="toplink" href="#top">ابتدای صفحه</a></div>
+</section>
+
+<section class="panel" id="quran-hadith">
+<h2>۲. موسیقی در آیات و روایات</h2>
+<p>واژهٔ امروزی «موسیقی» به‌عنوان یک عنوان جامع در قرآن نیامده است. در مباحث فقهی، برخی آیات و روایات در توضیح مفاهیمی مانند «لهو الحدیث»، «قول زور» و مجالس باطل مورد استناد قرار گرفته‌اند. تفسیر و نحوهٔ استدلال دربارهٔ این آیات یکسان نیست.</p>
+<div class="box">
+<h3>آیات مورد استناد در بحث</h3>
+<ul>
+<li><b>سورهٔ لقمان، آیهٔ ۶:</b> تعبیر «لَهْوَ الْحَدِیثِ» در شماری از روایات و تفاسیر به غنا تفسیر شده است؛ در تفسیرهای دیگر، معنای عام‌تری مانند سخن سرگرم‌کننده و گمراه‌کننده نیز مطرح است.</li>
+<li><b>سورهٔ حج، آیهٔ ۳۰:</b> تعبیر «قَوْلَ الزُّورِ» در برخی روایات بر غنا تطبیق شده و در معنای عام به سخن باطل و دروغ نیز تفسیر می‌شود.</li>
+<li><b>سورهٔ فرقان، آیهٔ ۷۲:</b> عبارت «لَا یَشْهَدُونَ الزُّورَ» دربارهٔ دوری بندگان شایسته از باطل است؛ در برخی نقل‌ها بر حضور در مجالس غنا نیز تطبیق شده است.</li>
+</ul>
+</div>
+<div class="box">
+<h3>روایات</h3>
+<p>در منابع حدیثی شیعه، روایاتی دربارهٔ نکوهش غنا و مجالس لهو نقل شده است؛ از جمله مباحثی که در ابواب مربوط به غنا در کتاب‌هایی مانند وسائل‌الشیعه گرد آمده‌اند. در منابع اهل سنت نیز روایات مربوط به «معازف» مورد بحث فقیهان قرار گرفته است.</p>
+<p>در کنار این نقل‌ها، گزارش‌هایی دربارهٔ آواز و دف در برخی مناسبت‌های عید یا عروسی در منابع اهل سنت وجود دارد. فقیهان دربارهٔ اعتبار سند، دلالت و نسبت این روایات با یکدیگر بحث کرده‌اند؛ بنابراین نمی‌توان بدون بررسی تخصصی، از یک نقل منفرد حکم کلی استخراج کرد.</p>
+</div>
+<div class="box">
+<h3>نکتهٔ روش‌شناختی</h3>
+<p>آیه یا روایت باید با متن کامل، شأن و زمینهٔ بحث، اعتبار سند و تفسیر عالمان بررسی شود. این صفحه نقل آموزشی و فشرده است و جای پژوهش حدیثی یا استفتای رسمی را نمی‌گیرد.</p>
+</div>
+<div class="section-end"><a class="toplink" href="#comprehensive">بازگشت به فهرست مطالب ↑</a> · <a class="toplink" href="#top">ابتدای صفحه</a></div>
+</section>
+
+<section class="panel" id="scholars">
+<h2>۳. گزارش دیدگاه برخی عالمان</h2>
+<p>در تاریخ فقه اسلامی، دربارهٔ غنا، ابزار موسیقی، سماع و حدود استثناها دیدگاه‌های متفاوتی مطرح شده است. خلاصهٔ زیر صرفاً گزارشی کلی از مطالب مقالهٔ مبناست و برای انتساب دقیق هر نظر باید به متن اصلی آثار و منابع معتبر مراجعه کرد.</p>
+<h3>از عالمان شیعه</h3>
+<ul>
+<li><b>شیخ مرتضی انصاری:</b> بحث غنا و ابزار لهو را در کتاب مکاسب بررسی کرده است؛ تحلیل موضوع و تشخیص مصداق در فهم نظر فقهی اهمیت دارد.</li>
+<li><b>فیض کاشانی و محقق سبزواری:</b> در آثار و دیدگاه‌های منسوب به آنان، دربارهٔ حدود غنای ممنوع و مواردی مانند اشعار دینی بحث‌هایی متفاوت با برخی فقیهان دیگر دیده می‌شود.</li>
+<li><b>امام خمینی:</b> در بیان فقهی ایشان، موسیقی و غنای مناسب مجالس لهو و طرب موضوع حرمت است و تشخیص مصداق اهمیت دارد.</li>
+</ul>
+<h3>از عالمان اهل سنت</h3>
+<ul>
+<li>در میان فقیهان مذاهب چهارگانه دربارهٔ آواز و ابزار موسیقی اختلاف‌نظر و تفصیل‌هایی وجود دارد؛ نمی‌توان یک حکم یکسان را به همهٔ پیروان هر مذهب نسبت داد.</li>
+<li><b>ابوحامد غزالی:</b> در احیاء علوم‌الدین دربارهٔ سماع، شرایط شنونده و محتوای شنیده‌شده بحث کرده است.</li>
+<li><b>ابن حزم اندلسی:</b> در ارزیابی برخی روایات منع موسیقی رویکرد انتقادی داشته و در این زمینه دیدگاهی متفاوت ارائه کرده است.</li>
+<li><b>ابن‌تیمیه و ابن‌قیم:</b> در آثارشان مواضع سخت‌گیرانه‌تری دربارهٔ سماع و ابزار موسیقی بیان شده است.</li>
+</ul>
+<div class="section-end"><a class="toplink" href="#comprehensive">بازگشت به فهرست مطالب ↑</a> · <a class="toplink" href="#top">ابتدای صفحه</a></div>
+</section>
+
+<section class="panel" id="maraji">
+<h2>۴. نظرات مراجع عظام تقلید</h2>
+<p>در فقه معاصر شیعه، پرسش اصلی معمولاً این نیست که هر صدایی با نام موسیقی چه حکمی دارد؛ بلکه موضوعاتی مانند غنا، موسیقی لهوی و مناسب مجالس لهو و لعب، و تشخیص عرفی مصداق بررسی می‌شود. فتاوا ممکن است در جزئیات و پاسخ به استفتائات متفاوت باشند.</p>
+<div class="box">
+<h3>چند نکته برای مراجعه به فتوا</h3>
+<ul>
+<li>فتوای مرجع تقلید خود را از وبگاه رسمی دفتر ایشان یا رسالهٔ معتبر دریافت کنید.</li>
+<li>در پرسش از حکم یک قطعه، فقط نام سبک یا ساز را ذکر نکنید؛ ویژگی قطعه، عرف محل و شرایط استفاده را دقیق توضیح دهید.</li>
+<li>حکم آموزش، اجرا، شنیدن، خریدوفروش و حضور در مجلس ممکن است پرسش‌های جداگانه‌ای داشته باشد.</li>
+<li>نقل‌های کوتاه و بدون نشانی رسمی را به‌عنوان فتوای قطعی تلقی نکنید.</li>
+</ul>
+</div>
+<p><b>آیت‌الله خامنه‌ای و آیت‌الله سیستانی:</b> در پاسخ‌های فقهی منتشرشده از دفاتر این دو مرجع، معیارهایی دربارهٔ غنا و موسیقی لهوی و مناسب مجالس لهو مطرح شده است؛ برای عبارت دقیق و موارد استثنا باید به استفتائات رسمی و به‌روز هر دفتر مراجعه کرد. این صفحه نقل لفظ‌به‌لفظ فتوا نیست.</p>
+<div class="box"><b>تذکر مهم:</b> این بخش جایگزین استفتاء نیست و برای نسبت‌دادن حکم مشخص به هر مرجع، باید متن رسمی و به‌روز دفتر او بررسی شود.</div>
+<div class="section-end"><a class="toplink" href="#comprehensive">بازگشت به فهرست مطالب ↑</a> · <a class="toplink" href="#top">ابتدای صفحه</a></div>
+</section>
+
+<section class="panel" id="conclusion">
+<h2>۵. جمع‌بندی نهایی</h2>
+<p>موسیقی می‌تواند در تجربهٔ هیجانی، فعالیت اجتماعی و برخی برنامه‌های آموزشی یا درمانی نقش داشته باشد؛ در عین حال، صدای بلند، حواس‌پرتی، محتوای نامناسب و افراط در استفاده از آن قابل توجه است. از منظر اسلامی نیز باید میان مفاهیم و مصداق‌های فقهی تفکیک کرد و برای عمل، فتوای مرجع تقلید خود را ملاک قرار داد.</p>
+<p class="notice">این نوشته محتوای آموزشی است، نه توصیهٔ پزشکی و نه فتوای شرعی. برخی مطالب نسخهٔ اولیهٔ مقاله برای دقت علمی و پرهیز از نسبت‌دادن قطعی دیدگاه‌ها بازنویسی و محتاطانه‌تر بیان شده‌اند.</p>
+<div class="section-end"><a class="toplink" href="#top">بازگشت به فهرست این صفحه ↑</a></div>
+</section>
+<footer class="muted" style="text-align:center;padding:12px">دنیای موسیقی · بخشی از اپلیکیشن ذهن برتر</footer>
+</main>
+<script>
+let baseSize=17;
+function changeFont(d){baseSize=Math.max(14,Math.min(25,baseSize+d));document.body.style.fontSize=baseSize+'px'}
+function clearSearch(){document.getElementById('searchBox').value='';document.querySelectorAll('mark[data-hit]').forEach(m=>m.replaceWith(document.createTextNode(m.textContent)))}
+function searchText(){
+ clearSearch();const q=document.getElementById('searchBox').value.trim();if(!q)return;
+ const walker=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&!['SCRIPT','STYLE','INPUT','BUTTON','A','MARK'].includes(n.parentElement.tagName)&&n.nodeValue.trim()?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT});
+ let nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);let first=null;
+ for(const n of nodes){const s=n.nodeValue;const i=s.toLocaleLowerCase('fa').indexOf(q.toLocaleLowerCase('fa'));if(i>=0){const frag=document.createDocumentFragment();frag.append(s.slice(0,i));const m=document.createElement('mark');m.dataset.hit='1';m.textContent=s.slice(i,i+q.length);frag.append(m);frag.append(s.slice(i+q.length));n.replaceWith(frag);if(!first)first=m}}
+ if(first)first.scrollIntoView({behavior:'smooth',block:'center'});else alert('عبارت موردنظر پیدا نشد.');
+}
+document.getElementById('searchBox').addEventListener('keydown',e=>{if(e.key==='Enter')searchText()});
+</script>
+</body></html>
