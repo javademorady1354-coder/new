@@ -9,15 +9,15 @@
 :root{color-scheme:dark;--bg:#101827;--panel:#1b2a40;--line:#405875;--ink:#f5f8fc;--muted:#afbed1;--accent:#65d6ad;--gold:#ffd166}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;padding:14px;background:radial-gradient(circle at top,#263d5b,var(--bg) 68%);color:var(--ink);font:14px/2 Tahoma,Arial,sans-serif}
 main{width:min(100%,760px);margin:auto}.back{display:inline-block;color:#dce8f6;text-decoration:none;background:#263b56;border:1px solid var(--line);border-radius:11px;padding:6px 12px;font-size:12px}
-.hero{text-align:center;padding:28px 12px 22px}.mark{font-size:48px;line-height:1.3}.eyebrow{color:var(--accent);font-size:12px;letter-spacing:.3px}h1{font-size:clamp(25px,6vw,36px);line-height:1.6;margin:8px 0;color:#fff} .lead{font-size:15px;color:#d5e2f1;max-width:620px;margin:8px auto 0}
+.hero{text-align:center;padding:28px 12px 22px}.mark{font-size:48px;line-height:1.3}.eyebrow{color:var(--accent);font-size:12px;letter-spacing:.3px}h1{font-size:clamp(25px,6vw,36px);line-height:1.6;margin:8px 0;color:#fff}.lead{font-size:15px;color:#d5e2f1;max-width:620px;margin:8px auto 0}
 .panel{background:rgba(27,42,64,.96);border:1px solid var(--line);border-radius:18px;padding:16px;margin:13px 0;box-shadow:0 10px 26px #0002}
 h2{font-size:19px;color:var(--accent);margin:0 0 8px}p{margin:7px 0;color:#e3ebf5}.features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
-.feature{background:#101d30;border:1px solid #344a67;border-radius:14px;padding:12px}.feature .icon{font-size:25px}.feature h3{font-size:14px;color:var(--gold);margin:3px 0}.feature p{font-size:12px;line-height:1.9;color:#c6d4e5;margin:0}
+.feature{background:#101d30;border:1px solid #344a67;border-radius:14px;padding:12px;overflow:hidden}.feature .icon{font-size:25px}.feature h3{font-size:14px;color:var(--gold);margin:3px 0}.feature p{font-size:12px;line-height:1.9;color:#c6d4e5;margin:0}
+.science-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.science-card{overflow:hidden;background:linear-gradient(145deg,#102744,#0d1b30);border:1px solid #42648a;border-radius:15px}.science-card svg{display:block;width:100%;height:auto;aspect-ratio:16/10}.science-card div{padding:9px 11px}.science-card h3{margin:0;color:#ffd166;font-size:14px}.science-card p{font-size:12px;line-height:1.8;margin:3px 0 0;color:#d0deee}
 .slogan{font-size:17px;font-weight:bold;text-align:center;color:#fff;background:linear-gradient(120deg,#1d604f,#24496c);border:1px solid #5b9e8a;border-radius:14px;padding:14px;margin:12px 0}
-ul{padding-right:21px;margin:7px 0}li{padding:3px 0;color:#e3ebf5;font-size:13px}
-.cta{text-align:center;padding:19px 14px;background:#172b3e;border:1px solid #4b7180;border-radius:17px}.cta strong{display:block;color:var(--gold);font-size:18px}.cta p{font-size:13px}
+ul{padding-right:21px;margin:7px 0}li{padding:3px 0;color:#e3ebf5;font-size:13px}.cta{text-align:center;padding:19px 14px;background:#172b3e;border:1px solid #4b7180;border-radius:17px}.cta strong{display:block;color:var(--gold);font-size:18px}.cta p{font-size:13px}
 footer{text-align:center;color:#91a5bd;font-size:11px;padding:18px 4px}
-@media(max-width:430px){.features{grid-template-columns:1fr}.hero{padding-top:20px}.panel{padding:13px}}
+@media(max-width:430px){.features,.science-grid{grid-template-columns:1fr}.hero{padding-top:20px}.panel{padding:13px}}
 </style>
 </head>
 <body><main>
@@ -25,13 +25,50 @@ footer{text-align:center;color:#91a5bd;font-size:11px;padding:18px 4px}
 <header class="hero">
 <div class="mark" aria-hidden="true">📖🧠</div>
 <div class="eyebrow">مطالعه هوشمند، تمرین هدفمند</div>
-<h1>با چشم بخوان، با ذهن بفهم</h1>
-<p class="lead">سفری جذاب به دنیای سرعت مطالعه، تمرکز و حافظه؛ جایی که هدف فقط زودتر خواندن نیست، بلکه بهتر دیدن، عمیق‌تر فهمیدن و آگاهانه‌تر یاد گرفتن است.</p>
+<h1>با چشم بخوان، با ذهن بفهم!</h1>
+<p class="lead">سفری هیجان‌انگیز به دنیای سرعت، تمرکز و حافظه</p>
+<p class="lead">آماده‌ای توانایی‌های ذهن خودت را بهتر بشناسی؟ با تمرین‌های هدفمند، مهارت مطالعه، توجه، تمرکز و یادآوری خود را پرورش بده.</p>
 </header>
 <section class="panel">
-<h2>مطالعه فقط عبور چشم از روی واژه‌ها نیست</h2>
-<p>خواندن مؤثر یعنی توجه را هدایت کنیم، ارتباط میان ایده‌ها را پیدا کنیم و نکته‌های مهم را به خاطر بسپاریم. با تمرین‌های کوتاه و پیوسته می‌توان عادت‌های مطالعه را شناخت و به‌تدریج بهبود داد.</p>
-<div class="slogan">سرعت بیشتر، درک بهتر، یادگیری هوشمندتر!</div>
+<h2>مغز، حافظه و یادگیری؛ نگاهی تصویری</h2>
+<p>ذهن ما با همکاری بخش‌های گوناگون مغز، شبکه‌های عصبی و دستگاه بینایی اطلاعات را دریافت، پردازش و به خاطر می‌سپارد. این تصویرها چهار پنجره برای آشنایی ساده و دیداری با این فرایندها هستند.</p>
+<div class="science-grid">
+<article class="science-card">
+<svg viewBox="0 0 320 200" role="img" aria-label="تصویر مفهومی مغز و حافظه">
+<defs><radialGradient id="b1"><stop stop-color="#ffe38a"/><stop offset=".55" stop-color="#ff9d55"/><stop offset="1" stop-color="#237ed4"/></radialGradient></defs>
+<rect width="320" height="200" fill="#0b1c35"/><g stroke="#3b9bea" opacity=".55"><path d="M25 35L90 70 150 28 220 65 290 25M30 160L95 120 165 170 235 125 295 165" fill="none"/></g>
+<path d="M160 35c-25-24-61-8-65 19-28-3-43 27-27 48-17 22-1 51 24 51 7 28 42 36 62 15 20 21 55 13 62-15 25 0 41-29 24-51 16-21 1-51-27-48-4-27-40-43-65-19z" fill="url(#b1)" stroke="#8bdcff" stroke-width="4"/>
+<g fill="none" stroke="#fff1b0" stroke-width="3" stroke-linecap="round"><path d="M157 47q-28 15-12 34t-10 34q-18 17 4 35M175 48q28 14 12 33t10 34q18 17-4 35M111 75q22 0 17 21t-20 17M208 75q-22 0-17 21t20 17"/></g>
+<g fill="#fff3bd"><circle cx="150" cy="82" r="5"/><circle cx="187" cy="111" r="5"/><circle cx="130" cy="131" r="4"/></g>
+</svg>
+<div><h3>مغز و حافظه</h3><p>مغز اطلاعات را رمزگذاری و بازیابی می‌کند؛ یادآوری و مرور به تثبیت آموخته‌ها کمک می‌کنند.</p></div>
+</article>
+<article class="science-card">
+<svg viewBox="0 0 320 200" role="img" aria-label="تصویر مفهومی شبکه نورون‌ها">
+<rect width="320" height="200" fill="#0b1c35"/><g stroke="#39a9ff" stroke-width="4" fill="none" opacity=".85"><path d="M155 100L80 35M155 100L55 112M155 100L100 178M155 100L235 35M155 100L270 105M155 100L220 175M80 35L35 20M80 35L65 75M235 35L285 20M235 35L265 70"/></g>
+<g fill="#153d70" stroke="#83d9ff" stroke-width="3"><circle cx="155" cy="100" r="27"/><circle cx="80" cy="35" r="17"/><circle cx="55" cy="112" r="16"/><circle cx="100" cy="178" r="15"/><circle cx="235" cy="35" r="17"/><circle cx="270" cy="105" r="16"/><circle cx="220" cy="175" r="15"/></g>
+<g fill="#ffd36a"><circle cx="155" cy="100" r="9"/><circle cx="80" cy="35" r="5"/><circle cx="235" cy="35" r="5"/><circle cx="270" cy="105" r="5"/></g>
+<path d="M130 100h50" stroke="#fff0a8" stroke-width="3" stroke-dasharray="5 6"/>
+</svg>
+<div><h3>سیستم عصبی و نورون‌ها</h3><p>نورون‌ها با پیام‌های عصبی با یکدیگر ارتباط برقرار می‌کنند و شبکه‌های پیچیده‌ای می‌سازند.</p></div>
+</article>
+<article class="science-card">
+<svg viewBox="0 0 320 200" role="img" aria-label="تصویر مفهومی یادگیری و مطالعه">
+<defs><linearGradient id="p1" x2="0" y2="1"><stop stop-color="#fff5c9"/><stop offset="1" stop-color="#d9eaff"/></linearGradient></defs>
+<rect width="320" height="200" fill="#0b1c35"/><circle cx="230" cy="47" r="36" fill="#1e5c9b" opacity=".65"/><path d="M160 157Q105 110 35 126V53Q103 39 160 91Q217 39 285 53V126Q215 110 160 157Z" fill="url(#p1)" stroke="#75cfff" stroke-width="4"/><path d="M160 91V157M52 72q47-9 85 17M268 72q-47-9-85 17" stroke="#5983ad" stroke-width="3" fill="none"/>
+<g stroke="#ffd166" stroke-width="3" fill="none"><path d="M230 18v-9M260 45h10M202 45h-10M230 74v9"/></g><path d="M230 22l7 16 17 7-17 7-7 16-7-16-17-7 17-7z" fill="#ffd166"/>
+<g fill="#fff"><circle cx="55" cy="28" r="3"/><circle cx="286" cy="150" r="3"/><circle cx="80" cy="170" r="3"/></g>
+</svg>
+<div><h3>یادگیری و مطالعه</h3><p>مطالعه هدفمند، فهم مطلب و مرور فعال به ساختن پیوندهای تازه میان دانسته‌ها کمک می‌کند.</p></div>
+</article>
+<article class="science-card">
+<svg viewBox="0 0 320 200" role="img" aria-label="تصویر مفهومی چشم و توجه دیداری">
+<defs><radialGradient id="e1"><stop stop-color="#ffe9a3"/><stop offset=".35" stop-color="#3ec6ff"/><stop offset="1" stop-color="#124274"/></radialGradient></defs>
+<rect width="320" height="200" fill="#0b1c35"/><path d="M28 100Q160-5 292 100Q160 205 28 100Z" fill="#d9e8f4" stroke="#71cfff" stroke-width="4"/><circle cx="160" cy="100" r="57" fill="url(#e1)" stroke="#3b9ee8" stroke-width="4"/><circle cx="160" cy="100" r="25" fill="#07152a"/><circle cx="145" cy="83" r="10" fill="#fff"/><g stroke="#ffd166" stroke-width="3" fill="none"><circle cx="160" cy="100" r="78" stroke-dasharray="7 8"/><path d="M160 8v28M160 164v28M38 100h28M254 100h28"/></g>
+</svg>
+<div><h3>چشم و توجه دیداری</h3><p>چشم اطلاعات دیداری را دریافت می‌کند و توجه کمک می‌کند بخش‌های مهم متن را دنبال کنیم.</p></div>
+</article>
+</div>
 </section>
 <section class="panel">
 <h2>در این مسیر چه چیزهایی را تمرین می‌کنی؟</h2>
@@ -46,19 +83,9 @@ footer{text-align:center;color:#91a5bd;font-size:11px;padding:18px 4px}
 </section>
 <section class="panel">
 <h2>چرا تمرین پیوسته اهمیت دارد؟</h2>
-<ul>
-<li>هر بار مطالعه را با یک هدف روشن آغاز کن.</li>
-<li>پس از خواندن، متن را کنار بگذار و چند نکته را از حافظه بازگو کن.</li>
-<li>مطالب مهم را در فاصله‌های زمانی مرور کن.</li>
-<li>اگر سرعت باعث افت فهم شد، آرام‌تر بخوان؛ کیفیت یادگیری مهم‌تر از رکورد است.</li>
-<li>تمرین‌ها را کوتاه و منظم انجام بده و به چشم و ذهن فرصت استراحت بده.</li>
-</ul>
+<ul><li>هر بار مطالعه را با یک هدف روشن آغاز کن.</li><li>پس از خواندن، متن را کنار بگذار و چند نکته را از حافظه بازگو کن.</li><li>مطالب مهم را در فاصله‌های زمانی مرور کن.</li><li>اگر سرعت باعث افت فهم شد، آرام‌تر بخوان؛ کیفیت یادگیری مهم‌تر از رکورد است.</li><li>تمرین‌ها را کوتاه و منظم انجام بده و به چشم و ذهن فرصت استراحت بده.</li></ul>
 <p>این برنامه برای تمرین مهارت‌های مطالعه و توجه طراحی شده است. نتیجه افراد متفاوت است و پیشرفت به تمرین، نوع متن و شرایط مطالعه بستگی دارد؛ هیچ افزایش مشخصی در سرعت یا حافظه تضمین نمی‌شود.</p>
 </section>
-<section class="cta">
-<strong>هر پیشرفت بزرگی، با یک تمرین کوچک آغاز می‌شود.</strong>
-<p>امروز شروع کن؛ هر روز یک قدم به سوی مطالعه هدفمندتر، فهم بهتر و یادگیری مؤثرتر.</p>
-<div class="slogan">ذهن پویا، مطالعه هوشمند</div>
-</section>
+<section class="cta"><strong>هر پیشرفت بزرگی، با یک تمرین کوچک آغاز می‌شود.</strong><p>امروز شروع کن؛ هر روز یک قدم به سوی مطالعه هدفمندتر، فهم بهتر و یادگیری مؤثرتر.</p><div class="slogan">ذهن پویا، مطالعه هوشمند</div></section>
 <footer>ذهن برتر • تمرین کن، تجربه کن، پیشرفت خودت را بسنج.</footer>
 </main></body></html>
