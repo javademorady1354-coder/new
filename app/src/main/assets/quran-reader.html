@@ -169,13 +169,24 @@ function randomMemorySurah(){
  prepareMemoryTiles(function(){let n=Math.floor(Math.random()*20)+1;if(n===currentMemorySurah)n=n%20+1;showMemorySurah(n);});
 }
 function normalizeMemoryAnswer(value){
- return String(value||'').trim().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[ًٌٍَُِّْـٰ]/g,'').replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/\s+/g,' ').toLowerCase();
+ return String(value??'').normalize('NFKC').trim()
+  .replace(/[يى]/g,'ی').replace(/ك/g,'ک')
+  .replace(/[ًٌٍَُِّْـٰ]/g,'')
+  .replace(/[۰-۹]/g,d=>String(d.charCodeAt(0)-0x06F0))
+  .replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-0x0660))
+  .replace(/\s+/g,' ').toLowerCase();
+}
+function normalizeMemoryNumber(value){
+ return String(value??'').normalize('NFKC')
+  .replace(/[۰-۹]/g,d=>String(d.charCodeAt(0)-0x06F0))
+  .replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-0x0660))
+  .replace(/[^0-9]/g,'');
 }
 function checkMemoryAnswer(){
  const input=$('memoryAnswer'),fb=$('memoryFeedback');
  if(!currentMemorySurah||!memoryNames[currentMemorySurah-1]){fb.textContent='ابتدا تصویر را انتخاب کنید یا دکمهٔ تصویر تصادفی را بزنید.';fb.className='memory-feedback wrong';return;}
- const raw=normalizeMemoryAnswer(input.value);
  const answerType=memoryMode==='1'?'name':memoryAnswerType;
+ const raw=answerType==='number'?normalizeMemoryNumber(input.value):normalizeMemoryAnswer(input.value);
  const expected=answerType==='number'?String(currentMemorySurah):normalizeMemoryAnswer(memoryNames[currentMemorySurah-1]);
  input.classList.remove('correct','wrong');
  if(!raw){fb.textContent=answerType==='number'?'لطفاً شمارهٔ سوره را وارد کنید.':'لطفاً نام سوره را وارد کنید.';fb.className='memory-feedback wrong';return;}
