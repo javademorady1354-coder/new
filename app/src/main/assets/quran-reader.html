@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101820">
+<title>قرآن کریم – نور هدایت</title>
+<style>
+:root{--bg:#101820;--panel:#1b2935;--panel2:#243744;--gold:#d9b66f;--txt:#f4efe4;--muted:#b8c1c8;--line:#3a4c57;--green:#8eb5a0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:Tahoma,Arial,sans-serif}
+header{padding:20px 17px 15px;background:linear-gradient(140deg,#243b43,#14232c);border-bottom:1px solid var(--line)}
+h1{font-size:21px;margin:0 0 6px;color:var(--gold)}header p{margin:0;color:var(--muted);font-size:12px}
+nav{display:flex;gap:7px;padding:10px;background:#15222b;position:sticky;top:0;z-index:5;overflow:auto}
+button,input,select,textarea{font:inherit}button{border:1px solid #455963;background:#263743;color:var(--txt);padding:9px 12px;border-radius:10px;cursor:pointer}
+button:active{transform:scale(.98)}button.primary{background:var(--gold);color:#18242b;border-color:var(--gold);font-weight:bold}
+button.ghost{background:transparent}button:disabled{opacity:.45}
+nav button.active{background:var(--gold);color:#17232b;border-color:var(--gold)}
+main{padding:12px;max-width:850px;margin:auto}.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px;margin-bottom:11px}
+.row{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.row>*{min-width:0}
+input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #465a65;background:#101c24;color:var(--txt);margin:6px 0}
+select{flex:1;min-width:130px}.small{font-size:12px;color:var(--muted)}.gold{color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.surah{display:flex;justify-content:space-between;align-items:center;text-align:right;width:100%;gap:5px}
+.hidden{display:none!important}.toolbar{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.page-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px}
+.ayah{padding:14px 10px;border-bottom:1px solid var(--line)}.ayah:last-child{border:0}
+.arabic{font-family:var(--quran-font,"Noto Naskh Arabic","Amiri",serif);font-size:29px;line-height:2.05;text-align:justify;direction:rtl;white-space:normal;color:var(--quran-text,#f4efe4);font-size:var(--quran-font-size,29px)}
+.ayah-tools{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.ayah-tools button{font-size:11px;padding:7px 9px}
+.badge{display:inline-block;border:1px solid #566a74;border-radius:20px;padding:3px 8px;color:var(--gold);font-size:11px}
+.note-area{min-height:74px} .palette-title{font-size:12px;color:var(--muted);margin:8px 0 5px}.palette{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 14px}.swatch{width:42px;height:42px;min-width:42px;padding:0;border:2px solid #8a969d;border-radius:50%;background:var(--swatch);box-shadow:0 0 0 2px #182630;touch-action:manipulation}.swatch:focus{outline:3px solid var(--gold);outline-offset:3px}.color-control{flex-wrap:wrap}.color-control label{min-width:115px}.setting-range{display:flex;align-items:center;gap:8px}.setting-range input{margin:0;flex:1}.color-control{display:flex;align-items:center;gap:10px;margin:10px 0}.color-control input{width:60px;height:42px;padding:3px;margin:0}.reader-fullscreen{position:fixed!important;inset:0!important;z-index:99999!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;overscroll-behavior:contain;background:var(--bg);margin:0!important;border-radius:0!important;padding:14px!important}.reader-fullscreen .page-head{position:sticky;top:0;background:var(--panel);padding:8px;z-index:2}.resource-text{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:10px;line-height:2;white-space:pre-wrap;font-size:var(--translation-font-size,16px)}.resource-text .resource-source{display:block;margin-top:8px;font-size:11px;color:var(--muted)}.notice{line-height:1.9;color:var(--muted);font-size:12px}
+.results button{width:100%;text-align:right;margin:4px 0}.bookmark-item{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:22px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.arabic{font-size:34px}}
+body.light{--bg:#f4efe4;--panel:#fffaf0;--panel2:#eee5d4;--txt:#202b31;--muted:#5d696f;--line:#d4c8b4;background:var(--bg);color:var(--txt)}
+body.light nav{background:#e7dece}body.light input,body.light select,body.light textarea{background:#fff;color:#202b31;border-color:#c9bda9}body.light button{background:#eee5d4;color:#202b31;border-color:#c9bda9}body.light button.primary{background:#b88b3c;color:white}
+
+.section-back{margin:8px 0 12px;background:transparent;border-color:var(--line);color:var(--gold)}.home-intro{text-align:center;padding:18px 8px 10px}.home-intro h2{color:var(--gold);margin:9px 0;font-size:22px}.home-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 24px}.home-card{min-height:145px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;background:linear-gradient(145deg,#243b43,#172832);border:1px solid #52636b;border-radius:18px;padding:16px;text-align:center;box-shadow:0 5px 16px #0003}.home-card b{font-size:15px;color:var(--gold)}.home-card small{font-size:11px;color:var(--muted)}.home-card span{font-size:34px;color:#e8cc8c}
+.reader-fullscreen{position:fixed!important;inset:0!important;z-index:1000!important;width:100vw!important;height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;overscroll-behavior:contain;background:var(--bg);margin:0!important;border-radius:0!important;padding:12px 12px 105px!important}.reader-fullscreen .page-head{position:sticky;top:0;background:var(--panel);padding:8px;z-index:3}
+.reader-bottom{display:none}.reading-mode .reader-bottom{display:flex;position:fixed;z-index:1200;left:0;right:0;bottom:0;padding:9px 8px calc(9px + env(safe-area-inset-bottom));gap:5px;justify-content:space-around;align-items:center;flex-wrap:nowrap;background:#13232ddd;backdrop-filter:blur(12px);border-top:1px solid var(--gold);box-shadow:0 -5px 20px #0005}.reader-bottom button{font-size:11px;padding:10px 7px;white-space:nowrap;min-width:0;flex:1}
+.ayah{border:1px solid var(--line);border-radius:15px;margin:12px 0;padding:16px 13px;background:var(--ayah-bg,linear-gradient(145deg,var(--panel),var(--panel2)))}.ayah.selected{border:1px solid var(--gold);box-shadow:0 0 0 2px #d9b66f22}.ayah-tools{display:none;gap:6px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}.ayah.selected .ayah-tools{display:flex}.ayah-tools button{font-size:11px;padding:7px 9px}.arabic{text-align:justify;line-height:2.15;word-spacing:2px}.ayah-number{display:inline-flex;align-items:center;justify-content:center;color:var(--ayah-number-color,var(--gold));font-size:.62em;border:1px solid var(--ayah-number-color,var(--gold));border-radius:50%;width:2em;height:2em;margin:0 5px;vertical-align:middle}.basmala{text-align:center;color:var(--basmala-color,var(--gold));font-size:.9em;margin:0 auto 10px;line-height:2.1}
+body.reading-mode>header,body.reading-mode>nav,body.reading-mode>footer{display:none}body.reading-mode main{padding:0;max-width:none}
+
+.memory-stage{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px auto;max-width:560px}.memory-hero{flex:1;min-width:0;width:100%;max-width:420px;aspect-ratio:1.2/1;margin:0;background-image:var(--memory-sheet);background-size:500% 400%;background-repeat:no-repeat;background-position:0 0;border:2px solid var(--gold);border-radius:14px;box-shadow:0 8px 25px #0007;image-rendering:auto;filter:contrast(1.18) saturate(1.16) brightness(1.04)}.memory-random{min-width:105px;max-width:125px;min-height:76px;white-space:normal;line-height:1.7}.memory-caption{text-align:center;color:var(--gold);font-weight:bold;font-size:18px;margin:10px}.memory-answer{display:flex;gap:8px;align-items:stretch;max-width:480px;margin:12px auto}.memory-answer input{flex:1;min-width:0;text-align:center;font-size:20px}.memory-answer button{min-width:95px}.memory-answer input.correct{border:2px solid #22a447!important;background:#e8f8ed!important;color:#12652a!important}.memory-answer input.wrong{border:2px solid #d92d39!important;background:#fff0f0!important;color:#a31520!important}.memory-feedback{text-align:center;min-height:28px;font-weight:bold;margin:8px}.memory-feedback.correct{color:#28a745}.memory-feedback.wrong{color:#ef4444}@media(max-width:390px){.memory-stage{gap:7px}.memory-random{min-width:88px;max-width:96px;padding:8px 5px!important;font-size:12px}.memory-answer button{min-width:80px}}
+.memory-score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:480px;margin:14px auto 8px}.memory-score-card{background:#172a3a;border:1px solid #806b43;border-radius:10px;padding:9px 5px;text-align:center;display:flex;flex-direction:column;gap:4px}.memory-score-card span{font-size:12px;color:#e8dfc7}.memory-score-card strong{font-size:23px;color:#f5ca45}.memory-reset{display:block;margin:8px auto 2px;padding:8px 18px;border:1px solid #806b43;border-radius:9px;background:transparent;color:inherit}@media(max-width:360px){.memory-score-card span{font-size:10px}.memory-score-card strong{font-size:20px}}
+</style>
+</head>
+<body>
+<header><div style="color:var(--gold);font-size:11px;margin-bottom:7px">✦ نور هدایت • مصحف مدینه ✦</div><h1>☾ قرآن کریم – نور هدایت</h1><p>متن عثمانی • ۶۰۴ صفحه مصحف مدینه • کاملاً آفلاین • بدون صوت</p><div style="display:inline-block;margin-top:10px;padding:5px 10px;border:1px solid #d9b66f66;border-radius:20px;color:#f3dfb4;background:#07151c55;font-size:11px">✧ مطالعه با آرامش و انتخاب شما ✧</div></header>
+<nav id="homeNav"><button onclick="showTab('home',this)">خانه</button><button onclick="showTab('settings',this)">تنظیمات</button></nav>
+<main><a href="index.html" style="display:inline-block;margin:8px 0 12px;padding:9px 13px;border:1px solid #52636b;border-radius:10px;color:#d9b66f;text-decoration:none;font-size:12px">‹ بازگشت به ذهن برتر</a>
+<section id="home"><div class="home-intro"><div class="small">به مصحف نور هدایت خوش آمدید</div><h2>مطالعه قرآن کریم</h2><p class="notice">یکی از بخش‌ها را انتخاب کنید.</p></div><div class="home-cards">
+<button class="home-card" onclick="showTab('surahs')"><span>۞</span><b>فهرست سوره‌ها</b><small>انتخاب سوره</small></button>
+<button class="home-card" onclick="showTab('pages')"><span>▤</span><b>صفحه و جزء</b><small>رفتن به صفحه یا جزء</small></button>
+<button class="home-card" onclick="showTab('search')"><span>⌕</span><b>جست‌وجوی قرآن</b><small>جست‌وجو در آیات</small></button>
+<button class="home-card" onclick="showTab('bookmarks')"><span>☆</span><b>نشانک‌ها</b><small>آیات ذخیره‌شده</small></button>
+<button class="home-card" onclick="location.href='file:///android_asset/surah-quiz.html'"><span>✦</span><b>آزمون سوره‌ها</b><small>تمرین نام، شماره، ترتیب و آیات</small></button>
+
+<button class="home-card" onclick="showTab('memory');initSurahMemory()"><span>۞</span><b>حافظه قرآنی</b><small>تصویرشناسی سوره‌های ۱ تا ۲۰</small></button>
+</div></section>
+<section id="memory" class="hidden"><button class="section-back" onclick="showTab('home')">← بازگشت به خانه</button><div class="panel"><b>حافظه قرآنی؛ تصویرشناسی سوره‌ها</b><p class="small">به تصویر نگاه کنید و شماره سوره را حدس بزنید.</p><div class="memory-stage"><div id="memoryHero" class="memory-hero" aria-label="تصویر سوره"></div><button class="memory-random primary" type="button" onclick="randomMemorySurah()">🎲 تصویر تصادفی</button></div><div id="memoryCaption" class="memory-caption">برای شروع، تصویر تصادفی را بزنید.</div><div class="memory-answer"><input id="memoryAnswer" type="text" inputmode="numeric" autocomplete="off" placeholder="شماره سوره؟" aria-label="شماره سوره را وارد کنید"><button type="button" onclick="checkMemoryAnswer()">بررسی</button></div><div id="memoryFeedback" class="memory-feedback" aria-live="polite"></div><div class="memory-score"><div class="memory-score-card"><span>پاسخ‌های درست</span><strong id="memoryCorrectCount">۰</strong></div><div class="memory-score-card"><span>پاسخ‌های اشتباه</span><strong id="memoryWrongCount">۰</strong></div><div class="memory-score-card"><span>مجموع تلاش‌ها</span><strong id="memoryTotalCount">۰</strong></div></div><button type="button" class="memory-reset" onclick="resetMemoryScore()">شروع آمار از نو</button></div></section>
+<section id="surahs" class="hidden"><button class="section-back" onclick="showTab('home')">← بازگشت به خانه</button>
+<div class="panel"><b>فهرست سوره‌ها</b><input id="surahSearch" placeholder="جست‌وجوی نام سوره..." oninput="renderSurahs()"><div id="surahList" class="grid"></div></div>
+</section>
+<section id="pages" class="hidden"><button class="section-back" onclick="showTab('home')">← بازگشت به خانه</button>
+<div class="panel">
+<b>رفتن به صفحه مصحف</b>
+<div class="row"><button onclick="movePage(-1)">صفحه قبل</button><input id="pageInput" type="number" min="1" max="604" value="1" style="max-width:100px;text-align:center"><button class="primary" onclick="goPage()">برو</button><button onclick="movePage(1)">صفحه بعد</button></div>
+<div class="small">از ۱ تا ۶۰۴ • صفحه‌بندی بر اساس فراداده مصحف مدینه</div>
+</div>
+<div class="panel"><b>رفتن به جزء</b><div class="row"><select id="juzSelect"></select><button class="primary" onclick="goJuz()">نمایش جزء</button></div></div>
+</section>
+<section id="search" class="hidden"><button class="section-back" onclick="showTab('home')">← بازگشت به خانه</button>
+<div class="panel"><b>جست‌وجو در متن عربی قرآن</b><input id="query" placeholder="عبارت عربی را وارد کنید"><button class="primary" onclick="searchQuran()">جست‌وجو</button><div id="searchStatus" class="small"></div><div id="searchResults" class="results"></div></div>
+</section>
+<section id="bookmarks" class="hidden"><button class="section-back" onclick="showTab('home')">← بازگشت به خانه</button><div class="panel"><b>نشانک‌های ذخیره‌شده</b><div id="bookmarkList" class="notice">هنوز نشانکی ذخیره نشده است.</div></div><div class="panel"><b>آخرین محل مطالعه</b><div id="lastRead" class="notice">هنوز مطالعه‌ای ثبت نشده است.</div></div></section>
+
+<section id="settings" class="hidden"><button class="section-back" onclick="showTab('home')">← بازگشت به خانه</button>
+<div class="panel"><b>تنظیمات ظاهر قرآن</b><label class="small" for="fontFamily">نوع قلم آیات عربی</label><select id="fontFamily" onchange="setFontFamily(this.value)"><option value="Noto Naskh Arabic,serif">نسخ قرآنی</option><option value="Noto Sans Arabic,sans-serif">نسخ ساده</option><option value="Amiri,serif">Amiri (در صورت نصب بودن)</option><option value="serif">سریف سیستم</option><option value="sans-serif">بدون سریف سیستم</option><option value="monospace">تک‌فاصله</option></select><label class="small" for="fontRange">اندازه قلم آیات عربی</label><div class="setting-range"><button onclick="changeFont(-2)">−</button><input id="fontRange" type="range" min="20" max="48" value="29" oninput="setFont(this.value)"><button onclick="changeFont(2)">+</button></div><p class="small">اندازه فعلی: <span id="fontLabel">29</span> پیکسل</p><div class="color-control"><label for="textColor">رنگ خط قرآن</label><input id="textColor" type="color" value="#f4efe4" onchange="setQuranTextColor(this.value)"></div>
+<div class="palette-title">انتخاب سریع رنگ خط قرآن</div><div class="palette">
+<button type="button" class="swatch" style="--swatch:#f4efe4" aria-label="سفید کرمی" onclick="setQuranTextColor('#f4efe4')"></button>
+<button type="button" class="swatch" style="--swatch:#ffffff" aria-label="سفید" onclick="setQuranTextColor('#ffffff')"></button>
+<button type="button" class="swatch" style="--swatch:#f2d28b" aria-label="طلایی" onclick="setQuranTextColor('#f2d28b')"></button>
+<button type="button" class="swatch" style="--swatch:#a8d8ff" aria-label="آبی روشن" onclick="setQuranTextColor('#a8d8ff')"></button>
+<button type="button" class="swatch" style="--swatch:#b9e6c5" aria-label="سبز روشن" onclick="setQuranTextColor('#b9e6c5')"></button>
+<button type="button" class="swatch" style="--swatch:#ffb7b7" aria-label="صورتی روشن" onclick="setQuranTextColor('#ffb7b7')"></button></div>
+<div class="color-control"><label for="basmalaColor">رنگ بسم‌الله</label><input id="basmalaColor" type="color" value="#d9b66f" onchange="setBasmalaColor(this.value)"></div><div class="color-control"><label for="ayahNumberColor">رنگ شماره آیات</label><input id="ayahNumberColor" type="color" value="#d9b66f" onchange="setAyahNumberColor(this.value)"></div><div class="color-control"><label for="ayahBackgroundColor">رنگ پس‌زمینه آیات</label><input id="ayahBackgroundColor" type="color" value="#243744" onchange="setAyahBackgroundColor(this.value)"></div><div class="color-control"><label for="pageColor">رنگ صفحه مطالعه</label><input id="pageColor" type="color" value="#101820" onchange="setPageColor(this.value)"></div>
+<div class="palette-title">انتخاب سریع رنگ صفحه</div><div class="palette">
+<button type="button" class="swatch" style="--swatch:#101820" aria-label="سرمه‌ای تیره" onclick="setPageColor('#101820')"></button>
+<button type="button" class="swatch" style="--swatch:#182b24" aria-label="سبز تیره" onclick="setPageColor('#182b24')"></button>
+<button type="button" class="swatch" style="--swatch:#2b2438" aria-label="بنفش تیره" onclick="setPageColor('#2b2438')"></button>
+<button type="button" class="swatch" style="--swatch:#f4efe4" aria-label="کرم روشن" onclick="setPageColor('#f4efe4')"></button>
+<button type="button" class="swatch" style="--swatch:#ffffff" aria-label="سفید" onclick="setPageColor('#ffffff')"></button>
+<button type="button" class="swatch" style="--swatch:#e7f0f5" aria-label="آبی خیلی روشن" onclick="setPageColor('#e7f0f5')"></button></div><div class="toolbar"><button onclick="toggleTheme()">حالت روشن / تیره</button><button onclick="resetAppearance()">بازگشت به تنظیمات اولیه</button></div><p class="notice">تنظیمات ظاهر ذخیره می‌شوند و در اجرای بعدی باقی می‌مانند.</p></div>
+<div class="panel"><b>ترجمه و تفسیر</b>
+<p class="notice">فقط ترجمه‌هایی در برنامه قرار می‌گیرند که در فهرست رسمی QuranEnc با مجوز بازنشر منتشر شده باشند. متن، نام ناشر و شماره نسخه بدون تغییر نگهداری می‌شود.</p>
+<label class="small" for="translationChoice">انتخاب ترجمه فارسی</label><select id="translationChoice" onchange="localStorage.setItem('qn_translation',this.value)"></select>
+<label class="small" for="tafsirChoice">انتخاب تفسیر فارسی آفلاین</label><select id="tafsirChoice" onchange="localStorage.setItem('qn_tafsir',this.value)"><option value="">در حال بررسی منابع مجاز...</option></select>
+<p class="notice" id="resourceStatus">در حال بررسی داده‌های ترجمه و تفسیر...</p><label class="small" for="translationFontRange">اندازه قلم ترجمه و تفسیر فارسی</label><div class="setting-range"><button type="button" onclick="changeTranslationFont(-1)">−</button><input id="translationFontRange" type="range" min="13" max="30" value="17" oninput="setTranslationFont(this.value)"><button type="button" onclick="changeTranslationFont(1)">+</button></div><p class="small">اندازه فعلی ترجمه: <span id="translationFontLabel">17</span> پیکسل</p>
+<p class="notice">فقط تفسیرهایی نمایش داده می‌شوند که در فهرست رسمی QuranEnc برای بازنشر ارائه شده باشند. متن کامل منابع هنگام ساخت APK در برنامه ذخیره می‌شود تا بدون اینترنت قابل مطالعه باشد. منبع و شرایط بازنشر: <a href="https://quranenc.com/fa/home/api" target="_blank" rel="noreferrer" style="color:var(--gold)">QuranEnc.com</a></p></div>
+<div class="panel"><b>منبع متن قرآن</b><p class="notice">متن عثمانی از پروژه Tanzil دریافت می‌شود و بدون تغییر در برنامه قرار می‌گیرد. برای مشاهده منبع و شرایط استفاده، به صفحه معرفی‌شده در بخش منابع مخزن مراجعه کنید.</p></div>
+</section>
+<section id="reader" class="hidden">
+<div class="panel">
+<div class="page-head"><button onclick="backHome()">← فهرست</button><div><span class="badge" id="readerPage">صفحه ۱</span> <span class="badge" id="readerJuz">جزء ۱</span></div></div>
+<div class="row"><button onclick="movePage(-1)">قبلی</button><select id="readerSurah" onchange="goSurahSelect()"></select><button onclick="movePage(1)">بعدی</button></div>
+<h2 id="readerTitle" class="gold"></h2>
+<div id="ayahList"></div>
+
+</div>
+<div id="reader-bottom" class="reader-bottom">
+<button id="translationToggle" onclick="toggleTranslations()">ترجمه: خاموش</button><button onclick="movePage(-1)">قبل</button><button class="primary" onclick="movePage(1)">بعد</button><button onclick="changeFont(-1)">A−</button><button onclick="changeFont(1)">A+</button><button onclick="cycleFontFamily()">قلم</button>
+</div>
+</section>
+</main>
+<footer>ذهن برتر • قرآن کریم – نور هدایت • مطالعه آفلاین</footer>
+<script src="surah-memory-sheet.js"></script>
+<script src="quran-data.js"></script>
+<script src="quran-extra-data.js"></script>
+<script>
+const memoryNames=['الفاتحه','البقره','آل عمران','النساء','المائده','الانعام','الاعراف','الانفال','التوبه','یونس','هود','یوسف','الرعد','ابراهیم','الحجر','النحل','الاسراء','الکهف','مریم','طه'];let memorySheetReady=false,currentMemorySurah=0,memoryAnsweredCorrectly=false;const memoryTiles=[];let memoryScore={correct:0,wrong:0};function loadMemoryScore(){try{const saved=JSON.parse(localStorage.getItem('qn_memory_score')||'{}');memoryScore.correct=Math.max(0,Number(saved.correct)||0);memoryScore.wrong=Math.max(0,Number(saved.wrong)||0);}catch(e){memoryScore={correct:0,wrong:0};}renderMemoryScore();}function saveMemoryScore(){try{localStorage.setItem('qn_memory_score',JSON.stringify(memoryScore));}catch(e){}renderMemoryScore();}function renderMemoryScore(){if(!$('memoryCorrectCount'))return;$('memoryCorrectCount').textContent=memoryScore.correct.toLocaleString('fa-IR');$('memoryWrongCount').textContent=memoryScore.wrong.toLocaleString('fa-IR');$('memoryTotalCount').textContent=(memoryScore.correct+memoryScore.wrong).toLocaleString('fa-IR');}function resetMemoryScore(){memoryScore={correct:0,wrong:0};saveMemoryScore();$('memoryFeedback').textContent='آمار بازی از نو شروع شد.';$('memoryFeedback').className='memory-feedback';}function prepareMemoryTiles(onReady){
+ if(memoryTiles.length){onReady();return;}
+ const b64=window.surahMemorySheetBase64;
+ if(!b64){$('memoryFeedback').textContent='تصویرها بارگذاری نشدند.';return;}
+ const img=new Image();
+ img.onload=function(){
+  const cellW=img.naturalWidth/5,cellH=img.naturalHeight/4;
+  for(let n=0;n<20;n++){
+   const col=n%5,row=Math.floor(n/5),scale=2;
+   const canvas=document.createElement('canvas');
+   canvas.width=Math.round(cellW*scale);canvas.height=Math.round(cellH*scale);
+   const ctx=canvas.getContext('2d');
+   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+   ctx.drawImage(img,col*cellW,row*cellH,cellW,cellH,0,0,canvas.width,canvas.height);
+   memoryTiles[n]=canvas.toDataURL('image/jpeg',0.96);
+  }
+  memorySheetReady=true;onReady();
+ };
+ img.onerror=function(){$('memoryFeedback').textContent='بارگذاری تصویر با مشکل روبه‌رو شد.';};
+ img.src='data:image/jpeg;base64,'+b64;
+}
+function initSurahMemory(){prepareMemoryTiles(function(){if(!currentMemorySurah)randomMemorySurah();loadMemoryScore();});}
+function showMemorySurah(n){
+ currentMemorySurah=n;memoryAnsweredCorrectly=false;
+ const hero=$('memoryHero');
+ hero.style.backgroundImage='url("'+memoryTiles[n-1]+'")';
+ hero.style.backgroundSize='100% 100%';hero.style.backgroundPosition='center';
+ $('memoryCaption').textContent='تصویر شماره '+n;
+ const input=$('memoryAnswer');input.value='';input.classList.remove('correct','wrong');
+ $('memoryFeedback').textContent='';$('memoryFeedback').className='memory-feedback';
+}
+function randomMemorySurah(){
+ prepareMemoryTiles(function(){let n=Math.floor(Math.random()*20)+1;if(n===currentMemorySurah)n=n%20+1;showMemorySurah(n);});
+}
+function checkMemoryAnswer(){const input=$('memoryAnswer'),raw=input.value.trim().replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));const answer=Number(raw),fb=$('memoryFeedback');input.classList.remove('correct','wrong');if(!raw){fb.textContent='لطفاً شماره سوره را وارد کنید.';fb.className='memory-feedback wrong';return;}if(memoryAnsweredCorrectly){fb.textContent='این سؤال قبلاً درست پاسخ داده شده؛ تصویر تصادفی بعدی را انتخاب کنید.';fb.className='memory-feedback correct';return;}if(answer===currentMemorySurah){input.classList.add('correct');memoryAnsweredCorrectly=true;memoryScore.correct++;saveMemoryScore();fb.textContent='آفرین! پاسخ درست است: سوره '+currentMemorySurah+' ـ '+memoryNames[currentMemorySurah-1];fb.className='memory-feedback correct';}else{input.classList.add('wrong');memoryScore.wrong++;saveMemoryScore();fb.textContent='پاسخ درست نیست. پاسخ صحیح: سوره '+memoryNames[currentMemorySurah-1]+' (شماره '+currentMemorySurah+').';fb.className='memory-feedback wrong';}}
+const data=window.QURAN_DATA;
+let currentPage=1,currentFont=29,currentSurah=1;
+const extraData=window.QURAN_EXTRA_DATA||null;
+const $=id=>document.getElementById(id);
+const allAyahs=()=>data.surahs.flatMap(s=>s.v.map(a=>({...a,sn:s.n,sa:s.a})));
+const ayahKey=(s,a)=>s+':'+a;
+function getBookmarks(){try{return JSON.parse(localStorage.getItem('qn_bookmarks')||'[]')}catch(e){return[]}}
+function setBookmarks(v){localStorage.setItem('qn_bookmarks',JSON.stringify(v))}
+function showTab(id,btn){['home','memory','surahs','pages','search','bookmarks','settings','reader'].forEach(x=>$(x).classList.toggle('hidden',x!==id));document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');document.body.classList.toggle('reading-mode',id==='reader');if(id==='bookmarks')renderBookmarks();if(id==='reader')enterReaderFullscreen()}
+function renderSurahs(){const q=$('surahSearch').value.trim().toLowerCase();$('surahList').innerHTML='';data.surahs.filter(s=>(s.a+' '+s.e+' '+s.tr).toLowerCase().includes(q)).forEach(s=>{const b=document.createElement('button');b.className='surah';b.innerHTML='<span>'+s.a+'</span><span class="small">'+s.n+' • '+s.c+' آیه</span>';b.onclick=()=>openSurah(s.n);$('surahList').appendChild(b)})}
+function init(){if(!data||!data.surahs||data.surahs.length!==114){$('surahList').textContent='داده قرآن در این نسخه بارگذاری نشده است. APK را از آخرین اجرای موفق Actions دریافت کنید.';return}renderSurahs();$('readerSurah').innerHTML=data.surahs.map(s=>'<option value="'+s.n+'">'+s.n+' - '+s.a+'</option>').join('');$('juzSelect').innerHTML=Array.from({length:30},(_,i)=>'<option value="'+(i+1)+'">جزء '+(i+1)+'</option>').join('');const last=localStorage.getItem('qn_last');if(last){const x=JSON.parse(last);currentPage=x.p||1}renderPage(currentPage);initResources()}
+function openSurah(n){const s=data.surahs[n-1];if(!s)return;currentSurah=n;const first=s.v[0];renderPage(first.p);$('readerSurah').value=n;showTab('reader')}
+function openAyah(s,a){const surah=data.surahs[s-1],v=surah&&surah.v[a-1];if(v){currentSurah=s;renderPage(v.p);setTimeout(()=>{const el=$('ayah-'+s+'-'+a);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})},50);showTab('reader')}}
+function renderPage(p){p=Math.max(1,Math.min(604,Number(p)||1));currentPage=p;$('pageInput').value=p;const rows=[];data.surahs.forEach(s=>s.v.forEach(a=>{if(a.p===p)rows.push({s,a})}));if(!rows.length){$('ayahList').innerHTML='<p class="notice">برای این صفحه آیه‌ای یافت نشد.</p>';return}
+currentSurah=rows[0].s.n;$('readerSurah').value=currentSurah;$('readerTitle').textContent=rows[0].s.a+' • '+(rows.length>1&&rows[0].s.n!==rows[rows.length-1].s.n?'چند سوره':'سوره '+rows[0].s.n);$('readerPage').textContent='صفحه '+p;$('readerJuz').textContent='جزء '+rows[0].a.j;
+$('ayahList').innerHTML=rows.map(({s,a})=>'<article class="ayah" id="ayah-'+s.n+'-'+a.n+'" onclick="selectAyah('+s.n+','+a.n+')"><div class="small">'+s.n+':'+a.n+'</div><div class="arabic">'+formatAyahText(s,a)+' <span class="ayah-number">'+toArabicNumber(a.n)+'</span></div><div class="ayah-tools" onclick="event.stopPropagation()"><button onclick="showResource('+s.n+','+a.n+',\'translation\')">ترجمه</button><button onclick="showResource('+s.n+','+a.n+',\'tafsir\')">تفسیر</button><button id="bookmark-btn-'+s.n+'-'+a.n+'" onclick="toggleBookmark('+s.n+','+a.n+')">☆ نشانک</button><button onclick="editNote('+s.n+','+a.n+')">یادداشت</button><button onclick="copyAyah('+s.n+','+a.n+')">کپی آیه</button></div><div id="resource-'+s.n+'-'+a.n+'" class="resource-text hidden"></div><div id="note-'+s.n+'-'+a.n+'" class="small"></div><div id="note-editor-'+s.n+'-'+a.n+'" class="hidden"><textarea id="note-input-'+s.n+'-'+a.n+'" rows="3" placeholder="یادداشت خود را برای این آیه بنویسید..."></textarea><div class="toolbar"><button class="primary" onclick="saveNote('+s.n+','+a.n+')">ذخیره یادداشت</button><button onclick="cancelNote('+s.n+','+a.n+')">انصراف</button></div></div></article>').join('');
+localStorage.setItem('qn_last',JSON.stringify({p:p,s:currentSurah,a:rows[0].a.n}));applyQuranTypography();applyTranslationFont();restoreAyahTools(rows);}
+function movePage(d){renderPage(currentPage+d);showTab('reader')}
+function goPage(){renderPage($('pageInput').value);showTab('reader')}
+function goJuz(){const j=Number($('juzSelect').value);const a=allAyahs().find(x=>x.j===j);if(a){renderPage(a.p);showTab('reader')}}
+function goSurahSelect(){openSurah(Number($('readerSurah').value))}
+function backHome(){showTab('home')}
+function toggleBookmark(s,a){const key=ayahKey(s,a),b=getBookmarks();const i=b.indexOf(key);if(i>=0)b.splice(i,1);else b.push(key);setBookmarks(b);const button=$('bookmark-btn-'+s+'-'+a);if(button){const marked=i<0;button.textContent=marked?'★ نشانک‌شده':'☆ نشانک';button.setAttribute('aria-pressed',marked?'true':'false')}}
+function renderBookmarks(){const b=getBookmarks();$('bookmarkList').innerHTML=b.length?b.map(k=>{const [s,a]=k.split(':').map(Number);return '<div class="bookmark-item"><span>'+data.surahs[s-1].a+' • آیه '+a+'</span><button onclick="openAyah('+s+','+a+')">باز کردن</button></div>'}).join(''):'هنوز نشانکی ذخیره نشده است.';const last=localStorage.getItem('qn_last');if(last){const x=JSON.parse(last);$('lastRead').innerHTML='صفحه '+x.p+' <button onclick="renderPage('+x.p+');showTab(String.fromCharCode(114,101,97,100,101,114))">ادامه مطالعه</button>'}else $('lastRead').textContent='هنوز مطالعه‌ای ثبت نشده است.'}
+function editNote(s,a){const editor=$('note-editor-'+s+'-'+a),field=$('note-input-'+s+'-'+a);if(!editor||!field)return;field.value=localStorage.getItem('qn_note_'+ayahKey(s,a))||'';editor.classList.toggle('hidden');if(!editor.classList.contains('hidden'))field.focus()}function saveNote(s,a){const field=$('note-input-'+s+'-'+a);if(!field)return;const value=field.value.trim(),key='qn_note_'+ayahKey(s,a);if(value)localStorage.setItem(key,value);else localStorage.removeItem(key);const box=$('note-'+s+'-'+a);if(box)box.textContent=value?'یادداشت: '+value:'';cancelNote(s,a)}function cancelNote(s,a){const editor=$('note-editor-'+s+'-'+a);if(editor)editor.classList.add('hidden')}function restoreAyahTools(rows){rows.forEach(({s,a})=>{const value=localStorage.getItem('qn_note_'+ayahKey(s.n,a.n))||'';const note=$('note-'+s.n+'-'+a.n);if(note)note.textContent=value?'یادداشت: '+value:'';const b=$('bookmark-btn-'+s.n+'-'+a.n);if(b){const marked=getBookmarks().includes(ayahKey(s.n,a.n));b.textContent=marked?'★ نشانک‌شده':'☆ نشانک';b.setAttribute('aria-pressed',marked?'true':'false')}})}
+function copyAyah(s,a){const t=data.surahs[s-1].v[a-1].t;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>alert('متن آیه کپی شد.')).catch(()=>alert(t));else alert(t)}
+
+const UPDATE_MANIFEST_URL='https://raw.githubusercontent.com/javademorady1354-coder/Quran_Noor/main/version.json';
+let latestUpdateUrl='https://github.com/javademorady1354-coder/Quran_Noor/releases/latest';
+function currentAppVersionCode(){try{return window.AndroidApp&&AndroidApp.getVersionCode?Number(AndroidApp.getVersionCode()):4}catch(e){return 4}}
+function updateStatus(message){const el=$('updateStatus');if(el)el.textContent=message}
+async function checkForUpdates(){
+ const btn=$('checkUpdateButton'),install=$('installUpdateButton'),version=$('installedVersion');
+ if(btn){btn.disabled=true;btn.textContent='در حال بررسی...'}
+ if(install)install.classList.add('hidden');
+ const current=currentAppVersionCode();if(version)version.textContent='نسخه نصب‌شده: '+current;
+ updateStatus('در حال اتصال به سرور نسخه‌ها...');
+ try{
+  const response=await fetch(UPDATE_MANIFEST_URL+'?t='+Date.now(),{cache:'no-store'});
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const info=await response.json();const latest=Number(info.versionCode);
+  if(!Number.isFinite(latest)||!info.versionName||!info.releaseUrl)throw new Error('invalid manifest');
+  latestUpdateUrl=String(info.releaseUrl);
+  if(latest>current){updateStatus('نسخه جدید '+info.versionName+' آماده دریافت است. نسخه فعلی شما '+current+' است.');if(install)install.classList.remove('hidden')}
+  else{updateStatus('برنامه شما به‌روز است. آخرین نسخه منتشرشده '+info.versionName+' است.')}
+ }catch(e){updateStatus('بررسی بروزرسانی انجام نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.')}
+ finally{if(btn){btn.disabled=false;btn.textContent='⟳ بررسی دوباره'}}
+}
+function openUpdateDownload(){try{if(window.AndroidApp&&AndroidApp.openUpdatePage){AndroidApp.openUpdatePage(latestUpdateUrl);return}}catch(e){}window.open(latestUpdateUrl,'_blank')}
+
+function escapeHtml(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function initResources(){
+ const list=extraData&&extraData.translations?extraData.translations:{};
+ const allKeys=Object.keys(list);
+ const tafsirKeys=allKeys.filter(k=>/تفسیر|tafsir/i.test((list[k].title||'')+' '+(list[k].description||'')));
+ const keys=allKeys.filter(k=>!tafsirKeys.includes(k));
+ const ts=$('tafsirChoice');if(ts){ts.innerHTML=tafsirKeys.length?tafsirKeys.map(k=>'<option value=\"'+escapeHtml(k)+'\">'+escapeHtml(list[k].title||k)+'</option>').join(''):'<option value=\"\">تفسیر آفلاین در داده فعلی نیست</option>';ts.disabled=!tafsirKeys.length;const savedT=localStorage.getItem('qn_tafsir');if(tafsirKeys.includes(savedT))ts.value=savedT;}
+ const select=$('translationChoice');
+ if(!keys.length){$('resourceStatus').textContent='هیچ ترجمه فارسی تأییدشده‌ای در داده آفلاین این نسخه موجود نیست.';select.innerHTML='';return}
+ select.innerHTML=keys.map(k=>'<option value="'+escapeHtml(k)+'">'+escapeHtml(list[k].title||k)+'</option>').join('');
+ const saved=localStorage.getItem('qn_translation');
+ select.value=keys.includes(saved)?saved:keys[0];
+ $('resourceStatus').textContent=keys.length+' منبع ترجمه و '+tafsirKeys.length+' منبع تفسیر فارسی از فهرست رسمی QuranEnc برای بسته آفلاین شناسایی شد.';
+}
+function showResource(s,a,type){
+ const box=$('resource-'+s+'-'+a);if(!box)return;
+ if(type==='tafsir'){const list=extraData&&extraData.translations?extraData.translations:{};const key=$('tafsirChoice')?$('tafsirChoice').value:'';const resource=list[key];const rows=resource&&resource.surahs&&resource.surahs[String(s)]||[];const item=rows.find(x=>Number(x.aya)===Number(a));if(!item){box.textContent='تفسیر آفلاین برای این آیه در داده‌های نصب‌شده موجود نیست.';box.classList.remove('hidden');return;}box.innerHTML='<div>'+escapeHtml(item.translation||'')+'</div>'+(item.footnotes?'<div style=\"margin-top:8px\">'+escapeHtml(item.footnotes)+'</div>':'')+'<span class=\"resource-source\">'+escapeHtml(resource.title||key)+' • '+escapeHtml(resource.description||'')+' • '+escapeHtml(resource.version||'')+'</span>';box.classList.remove('hidden');return;}
+ const list=extraData&&extraData.translations?extraData.translations:{};
+ const key=$('translationChoice')?$('translationChoice').value:'';
+ const resource=list[key];
+ if(!resource){box.textContent='متن ترجمه در این نسخه موجود نیست.';box.classList.remove('hidden');return}
+ const rows=resource.surahs&&resource.surahs[String(s)]||[];
+ const item=rows.find(x=>Number(x.aya)===Number(a));
+ if(!item){box.textContent='برای این آیه متنی از این منبع ثبت نشده است.';box.classList.remove('hidden');return}
+ const body=item.translation||'';const foot=item.footnotes||'';
+ box.innerHTML='<div>'+escapeHtml(body)+'</div>'+(foot?'<div style="margin-top:8px">'+escapeHtml(foot)+'</div>':'')+'<span class="resource-source">ناشر: '+escapeHtml(resource.description)+' • منبع: QuranEnc.com • نسخه: '+escapeHtml(resource.version)+'</span>';
+ box.classList.remove('hidden');
+}
+function normalizeArabic(v){return String(v||'').normalize('NFKC').toLowerCase().replaceAll('َ','').replaceAll('ً','').replaceAll('ُ','').replaceAll('ٌ','').replaceAll('ِ','').replaceAll('ٍ','').replaceAll('ْ','').replaceAll('ّ','').replaceAll('ٰ','').replaceAll('ـ','').replaceAll('أ','ا').replaceAll('إ','ا').replaceAll('آ','ا').replaceAll('ٱ','ا').replaceAll('ى','ي').replaceAll('ک','ك').replaceAll('ی','ي').replaceAll(' ','')}
+function searchQuran(){const q=normalizeArabic($('query').value.trim());if(!q){$('searchStatus').textContent='عبارت جست‌وجو را وارد کنید.';return;}const res=[];for(const s of data.surahs){for(const a of s.v){if(normalizeArabic(a.t).includes(q)){res.push({s,a});if(res.length>=200)break}}if(res.length>=200)break}$('searchStatus').textContent=res.length+' نتیجه (حداکثر ۲۰۰ مورد نمایش داده می‌شود).';$('searchResults').innerHTML=res.map(x=>'<button onclick="openAyah('+x.s.n+','+x.a.n+')"><b>'+x.s.a+' '+x.s.n+':'+x.a.n+'</b><br>'+x.a.t+'</button>').join('')||'<p class="notice">نتیجه‌ای یافت نشد.</p>'}
+function setFontFamily(v){const allowed=['Noto Naskh Arabic,serif','Noto Sans Arabic,sans-serif','Amiri,serif','serif','sans-serif','monospace'];if(!allowed.includes(v))v='Noto Naskh Arabic,serif';document.documentElement.style.setProperty('--quran-font',v);document.querySelectorAll('.arabic').forEach(x=>x.style.fontFamily=v);localStorage.setItem('qn_font_family',v);const select=$('fontFamily');if(select)select.value=v}
+function applyQuranTypography(){const family=localStorage.getItem('qn_font_family')||'Noto Naskh Arabic,serif';const size=Number(localStorage.getItem('qn_font')||29);document.documentElement.style.setProperty('--quran-font',family);document.documentElement.style.setProperty('--quran-font-size',size+'px');document.querySelectorAll('.arabic').forEach(x=>{x.style.fontFamily=family;x.style.fontSize=size+'px'});}
+function toggleTranslations(){const on=localStorage.getItem('qn_translation_visible')!=='1';localStorage.setItem('qn_translation_visible',on?'1':'0');applyTranslationVisibility();if(on)document.querySelectorAll('.ayah').forEach(el=>{const m=el.id.match(/ayah-(\d+)-(\d+)/);if(m)showResource(+m[1],+m[2],'translation')})}
+function selectAyah(s,a){document.querySelectorAll('.ayah.selected').forEach(x=>x.classList.remove('selected'));const el=$('ayah-'+s+'-'+a);if(el)el.classList.add('selected')}
+function toArabicNumber(n){return String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[Number(d)])}
+function formatAyahText(s,a){let t=String(a.t||'');let html='';if(a.n===1&&s.n!==1&&s.n!==9){if(normalizeArabic(t).startsWith('بسماللهالرحمنالرحيم'))t=t.replace(/^\S+\s+\S+\s+\S+\s+\S+\s*/u,'');html='<div class="basmala">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>'}return html+escapeHtml(t)}
+function enterReaderFullscreen(){const p=document.querySelector('#reader>.panel');if(p)p.classList.add('reader-fullscreen')}
+function cycleFontFamily(){const fs=['Noto Naskh Arabic,serif','Noto Sans Arabic,sans-serif','Amiri,serif','serif'];const cur=localStorage.getItem('qn_font_family')||fs[0];setFontFamily(fs[(fs.indexOf(cur)+1)%fs.length])}
+function applyTranslationVisibility(){const on=localStorage.getItem('qn_translation_visible')==='1';if(!on)document.querySelectorAll('.resource-text').forEach(b=>b.classList.add('hidden'));if($('translationToggle'))$('translationToggle').textContent='ترجمه: '+(on?'روشن':'خاموش')}
+function setFont(v){currentFont=Math.max(20,Math.min(48,Number(v)||29));document.documentElement.style.setProperty('--quran-font-size',currentFont+'px');document.querySelectorAll('.arabic').forEach(x=>x.style.fontSize=currentFont+'px');$('fontLabel').textContent=currentFont;if($('fontRange'))$('fontRange').value=currentFont;localStorage.setItem('qn_font',currentFont)}function changeFont(d){setFont(currentFont+d)}function setQuranTextColor(v){document.documentElement.style.setProperty('--quran-text',v);$('textColor').value=v;localStorage.setItem('qn_text_color',v)}function setPageColor(v){document.documentElement.style.setProperty('--bg',v);document.body.style.backgroundColor=v;$('pageColor').value=v;localStorage.setItem('qn_page_color',v)}function resetAppearance(){localStorage.removeItem('qn_font');localStorage.removeItem('qn_text_color');localStorage.removeItem('qn_page_color');localStorage.removeItem('qn_basmala_color');localStorage.removeItem('qn_ayah_number_color');localStorage.removeItem('qn_ayah_bg_color');localStorage.removeItem('qn_light');document.body.classList.remove('light');document.body.style.backgroundColor='';document.documentElement.style.setProperty('--bg','#101820');document.documentElement.style.setProperty('--quran-text','#f4efe4');setFont(29);$('textColor').value='#f4efe4';$('pageColor').value='#101820';setBasmalaColor('#d9b66f');setAyahNumberColor('#d9b66f');setAyahBackgroundColor('#243744')}
+function setBasmalaColor(v){document.documentElement.style.setProperty('--basmala-color',v);localStorage.setItem('qn_basmala_color',v);if($('basmalaColor'))$('basmalaColor').value=v}function setAyahNumberColor(v){document.documentElement.style.setProperty('--ayah-number-color',v);localStorage.setItem('qn_ayah_number_color',v);if($('ayahNumberColor'))$('ayahNumberColor').value=v}function setAyahBackgroundColor(v){document.documentElement.style.setProperty('--ayah-bg',v);localStorage.setItem('qn_ayah_bg_color',v);if($('ayahBackgroundColor'))$('ayahBackgroundColor').value=v}
+function setTranslationFont(v){const n=Math.max(13,Math.min(30,Number(v)||17));document.documentElement.style.setProperty('--translation-font-size',n+'px');localStorage.setItem('qn_translation_font',String(n));if($('translationFontRange'))$('translationFontRange').value=n;if($('translationFontLabel'))$('translationFontLabel').textContent=n}function changeTranslationFont(d){setTranslationFont(Number(localStorage.getItem('qn_translation_font')||17)+d)}function applyTranslationFont(){setTranslationFont(localStorage.getItem('qn_translation_font')||17)}function toggleTheme(){document.body.classList.toggle('light');localStorage.setItem('qn_light',document.body.classList.contains('light')?'1':'0')}
+(function restore(){if(localStorage.getItem('qn_light')==='1')document.body.classList.add('light');currentFont=Number(localStorage.getItem('qn_font')||29);$('fontLabel').textContent=currentFont;if($('fontRange'))$('fontRange').value=currentFont;const tc=localStorage.getItem('qn_text_color')||'#f4efe4',pc=localStorage.getItem('qn_page_color')||'#101820',bc=localStorage.getItem('qn_basmala_color')||'#d9b66f',nc=localStorage.getItem('qn_ayah_number_color')||'#d9b66f',ac=localStorage.getItem('qn_ayah_bg_color')||'#243744';document.documentElement.style.setProperty('--quran-text',tc);document.documentElement.style.setProperty('--bg',pc);document.body.style.backgroundColor=pc;document.documentElement.style.setProperty('--basmala-color',bc);document.documentElement.style.setProperty('--ayah-number-color',nc);document.documentElement.style.setProperty('--ayah-bg',ac);$('textColor').value=tc;$('pageColor').value=pc;$('basmalaColor').value=bc;$('ayahNumberColor').value=nc;$('ayahBackgroundColor').value=ac})();
+$('query').addEventListener('keydown',e=>{if(e.key==='Enter')searchQuran()});
+init();
+setFontFamily(localStorage.getItem('qn_font_family')||'Noto Naskh Arabic,serif');applyQuranTypography();applyTranslationFont();
+applyTranslationVisibility();showTab('home');
+</script>
+</body></html>
