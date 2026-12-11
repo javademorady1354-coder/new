@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101820">
+<title>آزمون سوره‌های قرآن</title>
+<style>
+:root{--bg:#101820;--panel:#1b2935;--line:#3a4c57;--gold:#d9b66f;--txt:#f4efe4;--muted:#b8c1c8}
+*{box-sizing:border-box}body{margin:0;padding:14px;background:var(--bg);color:var(--txt);font-family:Tahoma,Arial,sans-serif;line-height:1.9}
+main{max-width:680px;margin:auto}header{text-align:center;padding:12px 4px 16px}h1{font-size:22px;color:var(--gold);margin:5px 0}.muted{color:var(--muted);font-size:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px;margin:10px 0}
+button,select{font:inherit}button{border:1px solid #52636b;background:#263743;color:var(--txt);padding:10px 12px;border-radius:10px;cursor:pointer}button:disabled{opacity:.55;cursor:default}
+.primary{background:var(--gold);color:#18242b;border-color:var(--gold);font-weight:bold}.back{display:inline-block;margin:4px 0 10px;color:var(--gold);text-decoration:none;border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:12px}
+select{width:100%;padding:11px;border-radius:10px;border:1px solid #465a65;background:#101c24;color:var(--txt);margin:7px 0 12px}
+.question{font-size:20px;text-align:center;color:#f5d992;font-weight:bold;margin:16px 0 6px;min-height:54px}
+.hint{text-align:center;color:var(--muted);font-size:12px;margin:4px 0 14px}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.answer{min-height:55px;line-height:1.6;font-size:15px}.answer.correct{background:#174d36;border:2px solid #40c987;color:#d9ffea}.answer.wrong{background:#54242b;border:2px solid #f06b73;color:#ffe4e5}
+.feedback{min-height:42px;text-align:center;font-weight:bold;margin:12px 0 5px}.feedback.good{color:#56d99a}.feedback.bad{color:#ff737b}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}.stat{background:#14232d;border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}.stat span{display:block;color:var(--muted);font-size:11px}.stat b{font-size:21px;color:var(--gold)}
+.actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}.actions button{min-width:120px}
+.hidden{display:none!important}
+@media(max-width:370px){.answers{grid-template-columns:1fr}.question{font-size:18px}}
+</style>
+</head>
+<body><main>
+<a class="back" href="quran-reader.html">‹ بازگشت به قرآن کریم</a>
+<header><div style="font-size:34px">📖</div><h1>آزمون سوره‌های قرآن</h1><div class="muted">نام و شمارهٔ ۱۱۴ سوره را تمرین کنید.</div></header>
+<section class="panel">
+<label for="quizMode"><b>نوع آزمون</b></label>
+<select id="quizMode">
+<option value="name-number">نام سوره را ببین؛ شماره را انتخاب کن</option>
+<option value="number-name">شماره سوره را ببین؛ نام را انتخاب کن</option>
+</select>
+<div class="stats">
+<div class="stat"><span>پاسخ درست</span><b id="correctCount">۰</b></div>
+<div class="stat"><span>پاسخ نادرست</span><b id="wrongCount">۰</b></div>
+<div class="stat"><span>سؤال</span><b id="questionCount">۰</b></div>
+</div>
+<div id="question" class="question">برای شروع، دکمهٔ «شروع آزمون» را بزنید.</div>
+<div id="hint" class="hint">هر سؤال چهار گزینه دارد.</div>
+<div id="answers" class="answers"></div>
+<div id="feedback" class="feedback" aria-live="polite"></div>
+<div class="actions">
+<button id="startButton" class="primary" type="button">شروع آزمون</button>
+<button id="nextButton" type="button" disabled>سؤال بعدی</button>
+<button id="resetButton" type="button">شروع دوباره</button>
+</div>
+</section>
+<p class="muted" style="text-align:center">برای هر پاسخ، نام سورهٔ درست نمایش داده می‌شود. نتیجه‌ها فقط در همین نوبت آزمون محاسبه می‌شوند.</p>
+</main>
+<script>
+(function(){
+'use strict';
+const surahs=['فاتحه','بقره','آل عمران','نساء','مائده','انعام','اعراف','انفال','توبه','یونس','هود','یوسف','رعد','ابراهیم','حجر','نحل','اسراء','کهف','مریم','طه','انبیاء','حج','مؤمنون','نور','فرقان','شعراء','نمل','قصص','عنکبوت','روم','لقمان','سجده','احزاب','سبأ','فاطر','یس','صافات','ص','زمر','غافر','فصلت','شوری','زخرف','دخان','جاثیه','احقاف','محمد','فتح','حجرات','ق','ذاریات','طور','نجم','قمر','الرحمن','واقعه','حدید','مجادله','حشر','ممتحنه','صف','جمعه','منافقون','تغابن','طلاق','تحریم','ملک','قلم','حاقه','معارج','نوح','جن','مزمل','مدثر','قیامت','انسان','مرسلات','نبأ','نازعات','عبس','تکویر','انفطار','مطففین','انشقاق','بروج','طارق','اعلی','غاشیه','فجر','بلد','شمس','لیل','ضحی','شرح','تین','علق','قدر','بینه','زلزال','عادیات','قارعه','تکاثر','عصر','همزه','فیل','قریش','ماعون','کوثر','کافرون','نصر','مسد','اخلاص','فلق','ناس'];
+const $=id=>document.getElementById(id);
+let current=null,locked=true,correct=0,wrong=0,total=0,lastIndex=-1;
+const toFa=n=>String(n).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+function shuffle(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function updateStats(){$('correctCount').textContent=toFa(correct);$('wrongCount').textContent=toFa(wrong);$('questionCount').textContent=toFa(total)}
+function makeQuestion(){
+ if(surahs.length!==114){$('question').textContent='خطا در بارگذاری فهرست سوره‌ها.';return}
+ let idx=Math.floor(Math.random()*surahs.length);if(idx===lastIndex)idx=(idx+1+Math.floor(Math.random()*113))%114;lastIndex=idx;
+ const mode=$('quizMode').value;const correctValue=mode==='name-number'?String(idx+1):surahs[idx];
+ const pool=shuffle(surahs.map((name,i)=>({name,num:String(i+1)})).filter((x,i)=>i!==idx)).slice(0,3);
+ const options=shuffle([{name:surahs[idx],num:String(idx+1)},...pool]);
+ current={idx,mode,correctValue,options};locked=false;
+ $('question').textContent=mode==='name-number'?'شمارهٔ سورهٔ «'+surahs[idx]+'» کدام است؟':'سورهٔ شمارهٔ '+toFa(idx+1)+' کدام است؟';
+ $('hint').textContent='یکی از چهار گزینه را انتخاب کنید.';
+ $('feedback').textContent='';$('feedback').className='feedback';$('answers').innerHTML='';
+ options.forEach((item,i)=>{const b=document.createElement('button');b.type='button';b.className='answer';b.dataset.index=String(i);b.textContent=mode==='name-number'?toFa(Number(item.num)):item.name;b.addEventListener('click',()=>choose(i));$('answers').appendChild(b)});
+ $('nextButton').disabled=true;
+}
+function choose(i){
+ if(locked||!current)return;locked=true;total++;
+ const selected=current.options[i];const chosen=current.mode==='name-number'?selected.num:selected.name;
+ const ok=chosen===current.correctValue;const buttons=$('answers').querySelectorAll('button');
+ buttons.forEach((b,j)=>{b.disabled=true;const item=current.options[j];const value=current.mode==='name-number'?item.num:item.name;if(value===current.correctValue)b.classList.add('correct');else if(j===i)b.classList.add('wrong')});
+ if(ok){correct++;$('feedback').textContent='آفرین! پاسخ درست است: '+surahs[current.idx]+'، شمارهٔ '+toFa(current.idx+1);$('feedback').className='feedback good'}
+ else{wrong++;$('feedback').textContent='پاسخ درست: سورهٔ '+surahs[current.idx]+'، شمارهٔ '+toFa(current.idx+1);$('feedback').className='feedback bad'}
+ $('hint').textContent=ok?'پاسخ شما درست بود.':'گزینهٔ درست با رنگ سبز مشخص شده است.';updateStats();$('nextButton').disabled=false;
+}
+$('startButton').addEventListener('click',()=>{correct=0;wrong=0;total=0;lastIndex=-1;updateStats();makeQuestion();$('startButton').textContent='شروع دوباره'});
+$('nextButton').addEventListener('click',makeQuestion);
+$('resetButton').addEventListener('click',()=>{correct=0;wrong=0;total=0;lastIndex=-1;current=null;locked=true;updateStats();$('question').textContent='برای شروع، دکمهٔ «شروع آزمون» را بزنید.';$('hint').textContent='هر سؤال چهار گزینه دارد.';$('answers').innerHTML='';$('feedback').textContent='';$('feedback').className='feedback';$('nextButton').disabled=true;$('startButton').textContent='شروع آزمون'});
+$('quizMode').addEventListener('change',()=>{if(current&&!locked)makeQuestion()});
+updateStats();
+})();
+</script>
+</body></html>
