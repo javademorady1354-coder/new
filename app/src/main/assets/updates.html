@@ -29,7 +29,9 @@ button.addEventListener('click',async function(){
   const release=await response.json();
   const latest=String(release.tag_name||'').replace(/^v/i,'');
   if(!latest){status.textContent='اطلاعات نسخه معتبر نیست.';return;}
-  const parts=v=>v.split('.').map(x=>parseInt(x,10)||0);\n  const compare=(a,b)=>{const x=parts(a),y=parts(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)?1:-1;}return 0;};\n  if(compare(latest,installed)<=0){status.textContent='برنامه شما به‌روز است؛ نسخه نصب‌شده '+installed+' و آخرین انتشار '+latest+' است.';}
+  const parts=v=>v.split('.').map(x=>parseInt(x,10)||0);
+  const compare=(a,b)=>{const x=parts(a),y=parts(b);for(let i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)?1:-1;}return 0;};
+  if(compare(latest,installed)<=0){status.textContent='برنامه شما به‌روز است؛ نسخه نصب‌شده '+installed+' و آخرین انتشار '+latest+' است.';}
   else{
    status.textContent='نسخه منتشرشده: '+latest+' — نسخه فعلی: '+installed+'. برای دریافت، صفحه انتشار را باز کنید.';
    link.href=release.html_url||'https://github.com/javademorady1354-coder/new/releases/latest';
