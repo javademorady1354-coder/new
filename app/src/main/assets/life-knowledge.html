@@ -62,7 +62,7 @@ footer{text-align:center;color:#8fa3bb;font-size:10px;padding:15px}
 <script>
 (function(){
 const search=document.getElementById('search'),cards=[...document.querySelectorAll('.topic')],count=document.getElementById('count');
-search.addEventListener('input',function(){const q=this.value.trim().toLowerCase();let shown=0;cards.forEach(c=>{const hay=(c.textContent+' '+c.dataset.terms).toLowerCase();const ok=!q||hay.includes(q);c.style.display=ok?'block':'none';if(ok)shown++});count.textContent=shown+' حوزه از ۹ حوزه';});
+search.addEventListener('input',function(){const q=this.value.trim().toLowerCase();let shown=0;cards.forEach(c=>{const hay=(c.textContent+' '+c.dataset.terms).toLowerCase();const ok=!q||hay.includes(q);c.style.display=ok?'block':'none';if(ok)shown++});count.textContent=shown+' حوزه از ۱۰ حوزه';});
 document.querySelectorAll('.answer').forEach(btn=>btn.addEventListener('click',function(){document.querySelectorAll('.answer').forEach(b=>b.classList.remove('correct','wrong'));const ok=this.dataset.correct==='true';this.classList.add(ok?'correct':'wrong');document.getElementById('quizResult').textContent=ok?'آفرین؛ پاسخ درست است. اطلاعات حساس را فقط از مسیر رسمی وارد کنید.':'این پاسخ ایمن نیست؛ دوباره فکر کنید و از مسیر رسمی بررسی کنید.';}));
 })();
 </script></body></html>
