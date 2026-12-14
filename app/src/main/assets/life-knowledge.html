@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#101827">
+<title>دانایی برای زندگی | ذهن برتر</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:14px;background:radial-gradient(circle at top,#263d5b,#101827 70%);color:#f5f8fc;font:14px/2 Tahoma,Arial,sans-serif}
+main{max-width:760px;margin:auto}.back{display:inline-block;padding:7px 12px;border:1px solid #405875;border-radius:10px;background:#263b56;color:#e5effb;text-decoration:none;font-size:12px}
+header{text-align:center;padding:12px 6px 16px}.logo{font-size:42px}h1{font-size:24px;margin:2px 0 4px}.muted{color:#b9c9dc;font-size:12px}
+.panel{background:#1b2a40;border:1px solid #405875;border-radius:16px;padding:15px;margin:12px 0}
+h2{font-size:17px;color:#65d6ad;margin:0 0 8px}h3{font-size:14px;color:#ffd166;margin:0 0 5px}
+input{width:100%;padding:12px;border:1px solid #526985;border-radius:10px;background:#101d30;color:#fff;font:14px Tahoma}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.topic{display:block;text-decoration:none;color:#f5f8fc;background:linear-gradient(145deg,#263b56,#1a293d);border:1px solid #405875;border-radius:13px;padding:12px;min-height:110px}
+.topic .emoji{font-size:25px;display:block}.topic strong{display:block;font-size:13px}.topic small{color:#b9c9dc;font-size:10px;line-height:1.7}
+.article{padding:11px 0;border-bottom:1px solid #344760}.article:last-child{border:0}.article p{font-size:12px;line-height:2;margin:5px 0;color:#dce8f6}.tag{display:inline-block;font-size:10px;color:#10251e;background:#65d6ad;padding:1px 7px;border-radius:20px;margin:0 0 5px}
+button{border:0;border-radius:9px;padding:9px 12px;background:#65d6ad;color:#10251e;font:bold 12px Tahoma;cursor:pointer}
+.answer{display:block;margin:7px 0;padding:9px;border:1px solid #405875;border-radius:9px;background:#101d30;color:#eaf1f9;cursor:pointer;text-align:right;width:100%;font:12px Tahoma}
+.answer.correct{border-color:#65d6ad;background:#163b35}.answer.wrong{border-color:#ff7777;background:#40252b}
+footer{text-align:center;color:#8fa3bb;font-size:10px;padding:15px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style></head>
+<body><main>
+<a class="back" href="knowledge-world.html">‹ بازگشت به دنیای دانایی</a>
+<header><div class="logo">🌱📚</div><h1>دانایی برای زندگی</h1><div class="muted">دانشی که در زندگی روزمره به کار می‌آید</div></header>
+<section class="panel"><h2>از کجا شروع کنیم؟</h2><p class="muted">موضوع موردنیاز خود را انتخاب کنید یا در میان عنوان‌ها جست‌وجو کنید. مطالب باید ساده، کاربردی، مستند و متناسب با نیازهای واقعی جامعه باشند.</p>
+<input id="search" type="search" placeholder="جست‌وجو؛ مانند امنیت اینترنت، بودجه‌بندی، کمک‌های اولیه..." aria-label="جست‌وجو در موضوعات">
+<p class="muted" id="count" aria-live="polite">۸ حوزه آموزشی</p></section>
+<section class="panel"><h2>حوزه‌های دانایی</h2><div class="grid" id="topics">
+<a class="topic" data-terms="هوش مصنوعی فناوری دیجیتال امنیت اینترنت کلاهبرداری حریم خصوصی اخبار جعلی" href="#digital"><span class="emoji">🤖</span><strong>۱. هوش مصنوعی و سواد دیجیتال</strong><small>استفاده آگاهانه از فناوری، امنیت و تشخیص اطلاعات نادرست</small></a>
+<a class="topic" data-terms="اقتصاد مالی پول بودجه پس انداز تورم خرید هزینه" href="#finance"><span class="emoji">💳</span><strong>۲. اقتصاد و مدیریت مالی</strong><small>بودجه‌بندی، پس‌انداز، خرید سنجیده و شناخت مفاهیم اقتصادی</small></a>
+<a class="topic" data-terms="سلامت بهداشت تغذیه خواب ورزش کمک های اولیه" href="#health"><span class="emoji">🩺</span><strong>۳. سلامت و بهداشت زندگی</strong><small>پیشگیری، عادت‌های سالم و آشنایی با کمک‌های اولیه</small></a>
+<a class="topic" data-terms="حقوق قانون شهروند قرارداد مصرف کننده راهنمایی رانندگی" href="#law"><span class="emoji">⚖️</span><strong>۴. حقوق و قوانین شهروندی</strong><small>حقوق روزمره، قراردادها و مسئولیت‌های اجتماعی</small></a>
+<a class="topic" data-terms="خانواده تربیت فرزند ارتباط گفتگو اختلاف" href="#family"><span class="emoji">👨‍👩‍👧</span><strong>۵. خانواده و تربیت فرزند</strong><small>گفت‌وگو، مسئولیت‌پذیری و ارتباط سالم در خانواده</small></a>
+<a class="topic" data-terms="اشتغال شغل کارآفرینی مهارت بازار کار کسب و کار" href="#work"><span class="emoji">🧰</span><strong>۶. اشتغال و کارآفرینی</strong><small>مهارت‌های شغلی، کسب‌وکار و تغییرات بازار کار</small></a>
+<a class="topic" data-terms="علم دانش اختراع کشف پژوهش فناوری جهان" href="#science"><span class="emoji">🔬</span><strong>۷. علم و دانستنی‌های روز</strong><small>کشف‌ها، پژوهش‌ها و فناوری‌های تازه</small></a>
+<a class="topic" data-terms="مهارت زندگی بحران تصمیم گیری حل مسئله مدیریت خطر" href="#life"><span class="emoji">🧭</span><strong>۸. مهارت‌های ضروری زندگی</strong><small>تصمیم‌گیری، حل مسئله و آمادگی در شرایط دشوار</small></a>
+</div></section>
+<section class="panel" id="articles"><h2>راهنمای کاربردی هر حوزه</h2>
+<div class="article" id="digital"><span class="tag">فناوری</span><h3>پیش از اعتماد به یک پیام یا خبر چه کنیم؟</h3><p>منبع اصلی خبر را پیدا کنید، تاریخ انتشار را بررسی کنید، تیتر را با متن کامل بسنجید و پیش از اطمینان، پیام را بازنشر نکنید. برای پیام‌های بانکی یا اداری، از مسیر رسمی همان سازمان وارد شوید و روی پیوندهای ناشناس کلیک نکنید.</p></div>
+<div class="article" id="finance"><span class="tag">مدیریت مالی</span><h3>یک روش ساده برای نظم‌دادن به هزینه‌ها</h3><p>درآمد و هزینه‌های ضروری را ثبت کنید؛ هزینه‌های ثابت، متغیر و موردی را جدا نگه دارید. پیش از خرید غیرضروری کمی مکث کنید و قیمت، کیفیت و نیاز واقعی را مقایسه کنید. تصمیم مالی را بر پایه وعده سود قطعی نگیرید.</p></div>
+<div class="article" id="health"><span class="tag">سلامت</span><h3>اطلاعات سلامت را چگونه ارزیابی کنیم؟</h3><p>برای تصمیم‌های درمانی به منابع معتبر سلامت و نظر متخصص واجد صلاحیت تکیه کنید. توصیه‌های شبکه‌های اجتماعی جای تشخیص یا درمان حرفه‌ای را نمی‌گیرند. در کمک‌های اولیه نیز آموزش معتبر و تماس با خدمات اضطراری در موقعیت‌های جدی اهمیت دارد.</p></div>
+<div class="article" id="law"><span class="tag">حقوق شهروندی</span><h3>پیش از امضای قرارداد چه نکاتی را بررسی کنیم؟</h3><p>موضوع قرارداد، مبلغ، زمان‌بندی، تعهدات دو طرف، شرایط فسخ و شیوه حل اختلاف را با دقت بخوانید. نسخه‌ای از متن و رسیدها را نگه دارید. برای تصمیم مهم حقوقی، مقررات جاری محل زندگی و مشاوره حقوقی معتبر را بررسی کنید.</p></div>
+<div class="article" id="family"><span class="tag">خانواده</span><h3>گفت‌وگوی سازنده از کجا آغاز می‌شود؟</h3><p>به جای سرزنش، مسئله را روشن و محترمانه بیان کنید؛ به حرف طرف مقابل گوش دهید و درباره یک راه‌حل مشخص توافق کنید. در موضوعات مربوط به کودک، امنیت، احترام و تناسب انتظار با سن او را در نظر بگیرید.</p></div>
+<div class="article" id="work"><span class="tag">اشتغال</span><h3>برای یادگیری یک مهارت شغلی چگونه برنامه‌ریزی کنیم؟</h3><p>یک مهارت مشخص و متناسب با فرصت‌های واقعی انتخاب کنید، آن را به تمرین‌های کوچک تقسیم کنید و نمونه‌کار بسازید. بازخورد بگیرید و اطلاعات فرصت‌های شغلی را از منابع رسمی و قابل اعتماد بررسی کنید.</p></div>
+<div class="article" id="science"><span class="tag">دانش روز</span><h3>چگونه یک ادعای علمی تازه را بسنجیم؟</h3><p>به تاریخ پژوهش، نام نهاد یا مجله منتشرکننده، روش مطالعه و محدودیت‌های آن توجه کنید. یک پژوهش به‌تنهایی همیشه پاسخ قطعی نمی‌دهد؛ ببینید آیا گروه‌های مستقل نیز نتیجه مشابهی گزارش کرده‌اند.</p></div>
+<div class="article" id="life"><span class="tag">مهارت زندگی</span><h3>در موقعیت دشوار، مسئله را مرحله‌به‌مرحله حل کنیم</h3><p>ابتدا مسئله و خطرهای فوری را مشخص کنید؛ سپس چند راه‌حل ممکن بنویسید، پیامدهای هرکدام را بسنجید و در صورت نیاز از فرد متخصص یا نهاد مسئول کمک بگیرید. بعد از اجرا، نتیجه را ارزیابی کنید.</p></div>
+</section>
+<section class="panel"><h2>آزمون کوتاه سواد دیجیتال</h2><p class="muted">اگر پیامی ناشناس وعده جایزه بزرگ بدهد و برای دریافت آن اطلاعات بانکی بخواهد، بهترین کار چیست؟</p>
+<button class="answer" data-correct="false">ارسال سریع اطلاعات برای از دست ندادن فرصت</button>
+<button class="answer" data-correct="true">اعتماد نکردن، باز نکردن پیوند و بررسی از مسیر رسمی</button>
+<button class="answer" data-correct="false">فرستادن پیام برای همه دوستان</button>
+<p id="quizResult" class="muted" aria-live="polite">یک پاسخ را انتخاب کنید.</p></section>
+<section class="panel"><h2>اصل به‌روزرسانی و اعتبار مطالب</h2><p class="muted">برای انتشار هر مطلب تازه، تاریخ انتشار و تاریخ بازبینی درج شود. مطالب سلامت، حقوق، اقتصاد و فناوری باید پیش از انتشار با منابع معتبر و متناسب با کشور مخاطب بررسی شوند. در نسخه آفلاین، تاریخ آخرین بازبینی مشخص است و به‌روزرسانی خودکار محتوا بدون دریافت نسخه جدید برنامه انجام نمی‌شود.</p><p class="muted">تاریخ طراحی این بخش: ۱۴۰۵/۰۹/۲۳</p></section>
+<footer>ذهن برتر • دنیای دانایی • دانایی برای زندگی</footer>
+</main>
+<script>
+(function(){
+const search=document.getElementById('search'),cards=[...document.querySelectorAll('.topic')],count=document.getElementById('count');
+search.addEventListener('input',function(){const q=this.value.trim().toLowerCase();let shown=0;cards.forEach(c=>{const hay=(c.textContent+' '+c.dataset.terms).toLowerCase();const ok=!q||hay.includes(q);c.style.display=ok?'block':'none';if(ok)shown++});count.textContent=shown+' حوزه از ۸ حوزه';});
+document.querySelectorAll('.answer').forEach(btn=>btn.addEventListener('click',function(){document.querySelectorAll('.answer').forEach(b=>b.classList.remove('correct','wrong'));const ok=this.dataset.correct==='true';this.classList.add(ok?'correct':'wrong');document.getElementById('quizResult').textContent=ok?'آفرین؛ پاسخ درست است. اطلاعات حساس را فقط از مسیر رسمی وارد کنید.':'این پاسخ ایمن نیست؛ دوباره فکر کنید و از مسیر رسمی بررسی کنید.';}));
+})();
+</script></body></html>
