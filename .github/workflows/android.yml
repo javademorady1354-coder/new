@@ -51,7 +51,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: mind-bartar-${{ github.run_number }}
-          name: "ذهن برتر نسخه 3.2"
+          name: "ذهن برتر نسخه 3.3"
           files: app/build/outputs/apk/debug/app-debug.apk
           fail_on_unmatched_files: true
         env:
