@@ -113,7 +113,7 @@ document.addEventListener('click',function(event){
   const code=button.getAttribute('onclick');
   if(!code)return;
   button.removeAttribute('onclick');
-  try{(new Function(code)).call(button);}
+  try{(function(){return eval(code);}).call(button);}
   catch(error){
     button.setAttribute('onclick',code);
     const panel=document.getElementById('panel');
