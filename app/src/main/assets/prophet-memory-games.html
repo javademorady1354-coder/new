@@ -105,23 +105,4 @@ function finishSprint(){if(!timer&&seconds!==0)return;clearInterval(timer);timer
 
 gameButtons();
 
-// سازگاری لمس در WebView اندروید: رویداد دکمه‌های ساخته‌شده به‌صورت پویا
-// به‌صورت متمرکز مدیریت می‌شود تا وابسته به اجرای inline onclick نباشند.
-document.addEventListener('click',function(event){
-  const button=event.target.closest('button[onclick]');
-  if(!button)return;
-  const code=button.getAttribute('onclick');
-  if(!code)return;
-  button.removeAttribute('onclick');
-  try{(function(){return eval(code);}).call(button);}
-  catch(error){
-    button.setAttribute('onclick',code);
-    const panel=document.getElementById('panel');
-    if(panel){
-      let notice=document.getElementById('runtimeNotice');
-      if(!notice){notice=document.createElement('div');notice.id='runtimeNotice';notice.className='feedback bad';panel.appendChild(notice);}
-      notice.textContent='خطای اجرای بازی: '+(error&&error.message?error.message:'لطفاً دوباره تلاش کن.');
-    }
-  }
-},true);
 </script></body></html>
