@@ -102,4 +102,5 @@ function sprintGame(){seconds=60;roundData={};header(titles[7],'در ۶۰ ثان
 function finishSprint(){if(!timer&&seconds!==0)return;clearInterval(timer);timer=null;let vals=($('sprintInput')?.value||'').split(/[،,;؛\s]+/).filter(Boolean).map(norm),got=prophets.filter(n=>vals.includes(norm(n)));if($('sprintInput'))$('sprintInput').disabled=true;award(got.length*2);$('result').innerHTML=feedback('نام‌های درست: '+got.length+' از ۲۵؛ امتیاز این دور: '+(got.length*2)+'<br>'+got.join('، '),got.length>=10)+'<button class="action" onclick="sprintGame()">مرحله بعدی</button><button class="action secondary" onclick="goBack()">بازگشت به فهرست</button>'}
 
 
+gameButtons();
 </script></body></html>
