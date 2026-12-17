@@ -19,7 +19,7 @@ function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
 function pick(a,n){return shuffle(a).slice(0,n)}
 function norm(s){return (s||'').replace(/[\u064A]/g,'ی').replace(/[\u0643]/g,'ک').replace(/[\u200c\sـ]/g,'').trim()}
 function rand(){return Math.floor(Math.random()*25)}
-function best(){let b=JSON.parse(localStorage.getItem('prophetGameBest')||'{}');$('best').textContent=Object.values(b).reduce((a,v)=>a+v,0).toLocaleString('fa-IR')}
+function best(){let b=JSON.parse(localStorage.getItem('prophetGameBest')||'{}');let el=$('best');if(el)el.textContent=Object.values(b).reduce((a,v)=>a+v,0).toLocaleString('fa-IR')}
 function saveBest(v){let b=JSON.parse(localStorage.getItem('prophetGameBest')||'{}');b[mode]=Math.max(b[mode]||0,v);localStorage.setItem('prophetGameBest',JSON.stringify(b));best()}
 function gameButtons(){ $('games').innerHTML=titles.map((t,i)=>'<button class="game" id="g'+i+'" onclick="start('+i+')"><span>'+['🔢','🧠','🧩','❔','🔗','⛓️','🔎','⏱️','📜','⚖️'][i]+'</span><b>'+t+'</b><small>'+subtitles[i]+'</small></button>').join('');best()}
 function header(t,d){$('panel').innerHTML='<button class="topback" onclick="goBack()">← بازگشت به فهرست بازی‌ها</button><h2>'+t+'</h2><p class="desc">'+d+'</p><div id="play"></div>'}
