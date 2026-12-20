@@ -46,11 +46,10 @@ class MainActivity : ComponentActivity() {
         val prefs = getSharedPreferences("saadat_local", MODE_PRIVATE)
         setContent {
             var page by remember { mutableStateOf("home") }
-            var note by remember { mutableStateOf(prefs.getString("note", "") ?: "") }
-            var quizChoice by remember { mutableIntStateOf(-1) }
-            var quizAnswered by remember { mutableStateOf(false) }
-            var storyChoice by remember { mutableIntStateOf(-1) }
-            var storyAnswered by remember { mutableStateOf(false) }
+            var noteDate by remember { mutableStateOf(currentDateKey()) }
+            var note by remember { mutableStateOf(prefs.getString("journal_${currentDateKey()}", "") ?: "") }
+            var savedNoteDates by remember { mutableStateOf(prefs.all.keys.filter { it.startsWith("journal_") }.map { it.removePrefix("journal_") }.sortedDescending()) }
+            var weekNotes by remember { mutableStateOf((0..6).map { prefs.getString("week_note_$it", "") ?: "" }) }
             var missionDone by remember { mutableStateOf(prefs.getBoolean("mission_${currentDateKey()}", false)) }
             var tasks by remember { mutableStateOf((0..2).map { prefs.getBoolean("task_$it", false) }) }
             var week by remember { mutableStateOf((0..6).map { prefs.getBoolean("week_$it", false) }) }
@@ -89,6 +88,7 @@ class MainActivity : ComponentActivity() {
                                         onOpen = { page = it; selectedTab = it }
                                     )
                                     "hadith" -> HadithScreen()
+                                    "detail" -> DetailScreen()
                                     "path" -> PathScreen()
                                     "mission" -> MissionScreen(
                                         done = missionDone,
@@ -97,46 +97,23 @@ class MainActivity : ComponentActivity() {
                                             prefs.edit().putBoolean("mission_${currentDateKey()}", it).apply()
                                         }
                                     )
-                                    "story" -> StoryScreen(
-                                        choice = storyChoice,
-                                        answered = storyAnswered,
-                                        onChoose = { if (!storyAnswered) storyChoice = it },
-                                        onCheck = {
-                                            if (!storyAnswered && storyChoice >= 0) {
-                                                storyAnswered = true
-                                                if (storyChoice == 1) {
-                                                    completedStories += 1
-                                                    prefs.edit().putInt("stories_done", completedStories).apply()
-                                                }
-                                            }
-                                        },
-                                        onNext = { storyChoice = -1; storyAnswered = false }
-                                    )
+                                    "story" -> StoryScreen()
                                     "quiz" -> QuizScreen(
-                                        choice = quizChoice,
-                                        answered = quizAnswered,
-                                        onChoose = { if (!quizAnswered) quizChoice = it },
-                                        onCheck = {
-                                            if (!quizAnswered && quizChoice >= 0) {
-                                                quizAnswered = true
-                                                if (quizChoice == 1) {
-                                                    completedQuizzes += 1
-                                                    prefs.edit().putInt("quizzes_done", completedQuizzes).apply()
-                                                }
-                                            }
-                                        },
-                                        onAgain = { quizChoice = -1; quizAnswered = false }
+                                        onFocusGame = { page = "focus"; selectedTab = "quiz" },
+                                        onCorrect = { completedQuizzes++; prefs.edit().putInt("quizzes_done", completedQuizzes).apply() }
                                     )
+                                    "focus" -> FocusGameScreen()
                                     "journal" -> JournalScreen(
-                                        note = note,
-                                        onChange = { note = it; prefs.edit().putString("note", it).apply() }
+                                        note = note, date = noteDate, dates = savedNoteDates,
+                                        onChange = { note = it },
+                                        onSelect = { d -> noteDate = d; note = prefs.getString("journal_$d", "") ?: "" },
+                                        onSave = { prefs.edit().putString("journal_$noteDate", note).apply(); savedNoteDates = (savedNoteDates + noteDate).distinct().sortedDescending() }
                                     )
                                     "week" -> WeekScreen(
-                                        checked = week,
-                                        onToggle = { i, v ->
-                                            week = week.toMutableList().also { it[i] = v }
-                                            prefs.edit().putBoolean("week_$i", v).apply()
-                                        }
+                                        checked = week, notes = weekNotes,
+                                        onToggle = { i, v -> week = week.toMutableList().also { it[i] = v }; prefs.edit().putBoolean("week_$i", v).apply() },
+                                        onNote = { i, v -> weekNotes = weekNotes.toMutableList().also { it[i] = v } },
+                                        onSave = { i -> prefs.edit().putString("week_note_$i", weekNotes[i]).apply() }
                                     )
                                     "badges" -> BadgesScreen(
                                         tasksDone = tasks.count { it },
@@ -213,12 +190,12 @@ private fun HomeScreen(missionDone: Boolean, progress: Int, onOpen: (String) -> 
         }
         Text("دنیای سه کلید", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            FeatureCard("📖", "حدیث و حکمت", "متن، ترجمه و شرح", SoftBlue, Modifier.weight(1f)) { onOpen("hadith") }
-            FeatureCard("🗝️", "مسیر سه کلید", "سه مهارت زندگی", SoftTeal, Modifier.weight(1f)) { onOpen("path") }
+            FeatureCard("📖", "حدیث و حکمت", "متن و ترجمه", SoftBlue, Modifier.weight(1f)) { onOpen("hadith") }
+            FeatureCard("📚", "شرح مفصل", "بررسی عمیق سه خصلت", SoftTeal, Modifier.weight(1f)) { onOpen("detail") }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             FeatureCard("🎮", "بازی و آزمون", "یادگیری با تعامل", SoftCoral, Modifier.weight(1f)) { onOpen("quiz") }
-            FeatureCard("📚", "داستان انتخابی", "اگر جای تو بودم؟", SoftAmber, Modifier.weight(1f)) { onOpen("story") }
+            FeatureCard("📚", "داستان‌های کوتاه", "حکایت‌های متنوع و آموزنده", SoftAmber, Modifier.weight(1f)) { onOpen("story") }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             FeatureCard("✍️", "دفتر رشد", "یادداشت خصوصی", SoftPurple, Modifier.weight(1f)) { onOpen("journal") }
@@ -286,6 +263,20 @@ private fun HadithScreen() {
 }
 
 @Composable
+private fun DetailScreen() {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        PageTitle("شرح مفصل حدیث", "سه خصلت در کنار هم، الگویی برای رشد ایمانی و اخلاقی")
+        InfoCard("۱. توفیق الهی؛ یاری خواستن و حرکت کردن", "توفیق الهی یعنی از خدا برای پیمودن راه درست یاری بخواهیم و خود نیز از فرصت‌ها درست استفاده کنیم. دعا جای تلاش را نمی‌گیرد؛ به تلاش جهت، امید و معنا می‌دهد. کسی که می‌خواهد راستگوتر باشد، هم از خدا کمک می‌خواهد و هم در موقعیت‌های واقعی راستگویی را تمرین می‌کند.", SoftBlue, "🤲")
+        InfoCard("نمونه‌های روزمره", "پیش از شروع درس یا کار نیت خوب داشته باشیم؛ برای تصمیم دشوار دعا کنیم؛ از تنبلی فاصله بگیریم؛ و فرصت کمک به دیگران را غنیمت بشماریم.", Color.White, "🌱")
+        InfoCard("۲. واعظ درونی؛ وجدان بیدار و محاسبه نفس", "واعظ درونی انسان را به انصاف، مسئولیت‌پذیری و اصلاح دعوت می‌کند. این صدا نباید به سرزنش و ناامیدی تبدیل شود. هدف آن دیدن واقعیت، پذیرفتن سهم خود و پیدا کردن راه جبران است.", SoftTeal, "🪞")
+        InfoCard("چگونه آن را تقویت کنیم؟", "هر شب بپرسیم: کجا درست عمل کردم؟ کجا می‌توانستم بهتر باشم؟ فردا چه قدم کوچکی برمی‌دارم؟ درباره رفتارمان داوری کنیم، نه درباره ارزش وجودی خودمان.", Color.White, "🧭")
+        InfoCard("۳. پذیرش نصیحت؛ فروتنی همراه با خرد", "پذیرش نصیحت یعنی سخن خیرخواهانه را بشنویم و پیش از پاسخ، بررسی کنیم. هر سخنی درست نیست؛ پس باید دلیل و محتوای حرف را سنجید. اگر نکته‌ای درست بود، حتی اگر شنیدنش دشوار باشد، آن را بپذیریم.", SoftCoral, "👂")
+        InfoCard("راهکار عملی", "حرف طرف مقابل را قطع نکنیم؛ برای روشن شدن موضوع سؤال بپرسیم؛ درباره دلیل او فکر کنیم؛ و اگر حق با او بود، محترمانه اصلاح کنیم.", Color.White, "💬")
+        InfoCard("پیوند سه کلید", "توفیق الهی به حرکت ما برکت می‌دهد؛ واعظ درونی مسیرمان را بررسی می‌کند؛ و نصیحت خیرخواهان زاویه دید تازه‌ای می‌دهد. این سه خصلت در کنار هم راه رشد پیوسته را می‌سازند.", SoftAmber, "🔑")
+    }
+}
+
+@Composable
 private fun PathScreen() {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         PageTitle("مسیر سه کلید", "سه مهارت که در کنار هم مسیر رشد را می‌سازند")
@@ -316,99 +307,134 @@ private fun MissionScreen(done: Boolean, onToggle: (Boolean) -> Unit) {
     }
 }
 
+
 @Composable
-private fun StoryScreen(choice: Int, answered: Boolean, onChoose: (Int) -> Unit, onCheck: () -> Unit, onNext: () -> Unit) {
-    val options = listOf("بدون شنیدن توضیح، ناراحت می‌شوم و بحث می‌کنم.", "با آرامش گوش می‌دهم، درباره درستی حرف فکر می‌کنم و اگر لازم بود اصلاح می‌کنم.", "همیشه هر حرفی را بدون بررسی قبول می‌کنم.")
+private fun StoryScreen() {
+    val stories = listOf(
+        "فرصت دوباره" to "دانش‌آموزی در امتحان نتیجه دلخواهش را نگرفت. به‌جای مقصر دانستن دیگران، از معلم راهنمایی خواست و برنامه مطالعه‌اش را اصلاح کرد. پیام: پذیرش راهنمایی و بررسی سهم خود، آغاز پیشرفت است.",
+        "بذر کوچک" to "کشاورزی هر روز دانه‌ای می‌کاشت و از خدا باران می‌خواست. او می‌دانست دعا ارزشمند است، اما زمین را هم آماده می‌کرد و از رسیدگی دست نمی‌کشید. پیام: توکل با تلاش همراه است.",
+        "آینه مهربان" to "پسری فهمید هنگام خستگی با خواهرش تند صحبت می‌کند. شب رفتارش را مرور کرد، عذرخواهی کرد و تصمیم گرفت هنگام عصبانیت مکث کند. پیام: واعظ درونی ما را به جبران دعوت می‌کند، نه ناامیدی.",
+        "حرف دوست" to "دوستی با احترام گفت شوخی همکلاسی‌اش ممکن است دیگری را ناراحت کند. او ابتدا تعجب کرد، اما بعد فکر کرد و شوخی‌هایش را مهربانانه‌تر کرد. پیام: نصیحت خیرخواهانه را بشنویم و بسنجیم.",
+        "چراغ راه" to "دختری برای انتخاب یک فعالیت گروهی مردد بود. دعا کرد، از تجربه خانواده کمک گرفت و سپس با بررسی توانایی‌ها و زمانش انتخاب کرد. پیام: دعا، مشورت و تصمیم سنجیده کنار هم‌اند.",
+        "یک قدم بهتر" to "مردی هر شب می‌پرسید: امروز چه چیزی را می‌توانستم بهتر انجام دهم؟ پاسخ را می‌نوشت و روز بعد یک تغییر کوچک را تمرین می‌کرد. پیام: خودارزیابی پیوسته به رشد کمک می‌کند.",
+        "شنونده خردمند" to "در جلسه‌ای، همکار جوانی پیشنهادی متفاوت داد. مسئول گروه به‌جای رد فوری، دلیلش را شنید و فهمید پیشنهاد کار را بهتر می‌کند. پیام: دلیل سخن را بررسی کنیم، نه فقط جایگاه گوینده را.",
+        "سپاس و کوشش" to "دانشجویی پس از موفقیت از خدا سپاسگزاری کرد و سهم استادان و خانواده‌اش را هم دید. سپس دانسته‌هایش را برای کمک به دیگران به کار برد. پیام: شکر توفیق با استفاده درست از آن کامل می‌شود."
+    )
+    var index by remember { mutableIntStateOf(0) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        PageTitle("اگر جای تو بودم؟", "داستان کوتاه؛ انتخاب با توست")
-        InfoCard("یک موقعیت در مدرسه یا خانه", "دوست یا یکی از اعضای خانواده با احترام به تو می‌گوید که در انجام کاری می‌توانی روش بهتری انتخاب کنی. تو فکر می‌کنی روش خودت هم درست است. چه واکنشی نشان می‌دهی؟", SoftBlue, "📖")
-        Text("کدام واکنش به مفهوم پذیرش نصیحت نزدیک‌تر است؟", color = Ink, fontWeight = FontWeight.Bold)
-        options.forEachIndexed { i, s ->
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = { onChoose(i) },
-                colors = CardDefaults.cardColors(containerColor = if (choice == i) SoftPurple else Color.White),
-                shape = RoundedCornerShape(14.dp)
-            ) {
-                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(selected = choice == i, onClick = { onChoose(i) })
-                    Text(s, color = Ink, fontSize = 12.sp, lineHeight = 20.sp)
-                }
-            }
-        }
-        Button(onClick = onCheck, enabled = choice >= 0 && !answered, modifier = Modifier.fillMaxWidth()) { Text("بررسی انتخاب من") }
-        if (answered) {
-            InfoCard(if (choice == 1) "انتخاب سنجیده" else "یک نکته برای یادگیری", if (choice == 1) "درست است؛ شنیدن، فکر کردن و سنجیدن سخن، راهی برای رشد و حق‌پذیری است." else "بهترین گزینه، شنیدن آرام و بررسی منصفانه سخن است. نه رد کردن فوری درست است و نه پذیرفتن هر حرف بدون بررسی.", if (choice == 1) SoftTeal else SoftAmber, "🌟")
-            OutlinedButton(onClick = onNext, modifier = Modifier.fillMaxWidth()) { Text("داستان را دوباره تمرین کن") }
-        }
+        PageTitle("داستان‌های کوتاه", "حکایت‌های گوناگون درباره سه کلید سعادت")
+        Text("داستان ${index + 1} از ${stories.size}", color = Purple, fontWeight = FontWeight.Bold)
+        InfoCard(stories[index].first, stories[index].second, SoftBlue, "📖")
+        OutlinedButton(onClick = { index = (index - 1 + stories.size) % stories.size }, modifier = Modifier.fillMaxWidth()) { Text("داستان قبلی") }
+        Button(onClick = { index = (index + 1) % stories.size }, modifier = Modifier.fillMaxWidth()) { Text("داستان بعدی") }
     }
 }
 
 @Composable
-private fun QuizScreen(choice: Int, answered: Boolean, onChoose: (Int) -> Unit, onCheck: () -> Unit, onAgain: () -> Unit) {
-    val options = listOf("ثروت، شهرت و قدرت", "توفیق الهی، واعظ درونی و پذیرش نصیحت", "سکوت، تنهایی و کناره‌گیری", "سرعت، رقابت و برتری بر دیگران")
+private fun QuizScreen(onFocusGame: () -> Unit, onCorrect: () -> Unit) {
+    data class Q(val text: String, val options: List<String>, val answer: Int, val why: String)
+    val qs = listOf(
+        Q("طبق حدیث، مؤمن به کدام سه خصلت نیاز دارد؟", listOf("ثروت، شهرت و قدرت", "توفیق الهی، واعظ درونی و پذیرش نصیحت", "سکوت و کناره‌گیری", "سرعت و رقابت"), 1, "این سه خصلت محور اصلی حدیث هستند."),
+        Q("توفیق‌خواهی با کدام رفتار همراه است؟", listOf("کنار گذاشتن تلاش", "انتظار بدون برنامه", "دعا همراه با اقدام", "سرزنش دیگران"), 2, "دعا و توکل با تلاش مسئولانه همراه‌اند."),
+        Q("واعظ درونی چه کمکی می‌کند؟", listOf("توجیه اشتباه", "مرور رفتار و پیدا کردن راه اصلاح", "مقایسه با دیگران", "ناامیدی"), 1, "خودارزیابی باید به جبران و اصلاح برسد."),
+        Q("در برابر نصیحت خیرخواهانه چه کنیم؟", listOf("فوراً رد کنیم", "بدون بررسی بپذیریم", "گوش دهیم و درستی آن را بسنجیم", "بحث را ترک کنیم"), 2, "پذیرش خردمندانه یعنی شنیدن و بررسی کردن."),
+        Q("اگر اشتباه کردیم، چه بهتر است؟", listOf("پنهانش کنیم", "خود را سرزنش کنیم", "بپذیریم و جبران کنیم", "دیگران را مقصر بدانیم"), 2, "اشتباه فرصتی برای یادگیری و جبران است."),
+        Q("آیا هر نصیحتی را باید بی‌فکر پذیرفت؟", listOf("بله", "نه؛ باید دلیلش را سنجید", "فقط از دوستان", "فقط از بزرگ‌ترها"), 1, "احترام به نصیحت با بررسی عقلانی همراه است."),
+        Q("کدام نمونه به واعظ درونی نزدیک‌تر است؟", listOf("نادیده گرفتن حق دیگران", "مرور رفتار و تصمیم برای بهتر شدن", "توجیه اشتباه", "مقایسه دائمی"), 1, "وجدان بیدار ما را به اصلاح رفتار دعوت می‌کند."),
+        Q("سه خصلت حدیث چه نسبتی دارند؟", listOf("جدا از هم‌اند", "در کنار هم مسیر رشد را کامل‌تر می‌کنند", "جایگزین تلاش‌اند", "فقط برای سختی‌اند"), 1, "این سه خصلت یکدیگر را تکمیل می‌کنند.")
+    )
+    var i by remember { mutableIntStateOf(0) }
+    var selected by remember { mutableIntStateOf(-1) }
+    var checked by remember { mutableStateOf(false) }
+    var score by remember { mutableIntStateOf(0) }
+    val q = qs[i]
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        PageTitle("بازی و آزمون", "دانسته‌هایت را با یک پرسش کوتاه مرور کن")
-        Card(colors = CardDefaults.cardColors(containerColor = SoftPurple), shape = RoundedCornerShape(18.dp)) {
-            Column(Modifier.fillMaxWidth().padding(16.dp)) {
-                Text("پرسش شماره ۱", color = Purple, fontWeight = FontWeight.Bold)
-                Text("طبق حدیث امام جواد علیه‌السلام، مؤمن به کدام سه خصلت نیاز دارد؟", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold, lineHeight = 25.sp)
-            }
-        }
-        options.forEachIndexed { i, s ->
-            Card(onClick = { onChoose(i) }, colors = CardDefaults.cardColors(containerColor = if (choice == i) SoftBlue else Color.White), shape = RoundedCornerShape(14.dp)) {
-                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(selected = choice == i, onClick = { onChoose(i) })
-                    Text(s, color = Ink, fontSize = 13.sp)
+        PageTitle("بازی و آزمون", "هشت پرسش متنوع برای مرور آموخته‌ها")
+        Text("پرسش ${i + 1} از ${qs.size}  •  امتیاز: $score", color = Purple, fontWeight = FontWeight.Bold)
+        InfoCard("پرسش", q.text, SoftPurple, "❔")
+        q.options.forEachIndexed { n, opt ->
+            Card(onClick = { if (!checked) selected = n }, colors = CardDefaults.cardColors(containerColor = if (selected == n) SoftBlue else Color.White), shape = RoundedCornerShape(14.dp)) {
+                Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(selected == n, onClick = { if (!checked) selected = n }, enabled = !checked)
+                    Text(opt, color = Ink, fontSize = 13.sp)
                 }
             }
         }
-        Button(onClick = onCheck, enabled = choice >= 0 && !answered, modifier = Modifier.fillMaxWidth()) { Text("ثبت پاسخ") }
-        if (answered) {
-            InfoCard(if (choice == 1) "آفرین! پاسخ درست است." else "پاسخ را یاد بگیر", "سه خصلت عبارت‌اند از توفیق الهی، واعظی از درون خود و پذیرش نصیحت کسی که خیرخواهانه راهنمایی می‌کند.", if (choice == 1) SoftTeal else SoftAmber, if (choice == 1) "🏆" else "💡")
-            OutlinedButton(onClick = onAgain, modifier = Modifier.fillMaxWidth()) { Text("تمرین دوباره") }
+        if (!checked) Button(onClick = { if (selected >= 0) { checked = true; if (selected == q.answer) { score++; onCorrect() } } }, enabled = selected >= 0, modifier = Modifier.fillMaxWidth()) { Text("ثبت پاسخ") }
+        else {
+            InfoCard(if (selected == q.answer) "پاسخ درست است" else "پاسخ صحیح", q.why, if (selected == q.answer) SoftTeal else SoftAmber, "💡")
+            Button(onClick = { if (i == qs.lastIndex) { i = 0; score = 0 } else i++; selected = -1; checked = false }, modifier = Modifier.fillMaxWidth()) { Text(if (i == qs.lastIndex) "شروع دور تازه" else "پرسش بعدی") }
         }
+        OutlinedButton(onClick = onFocusGame, modifier = Modifier.fillMaxWidth()) { Text("🎯 بازی تمرکز دیداری") }
     }
 }
 
 @Composable
-private fun JournalScreen(note: String, onChange: (String) -> Unit) {
+private fun FocusGameScreen() {
+    val symbols = listOf("●", "◆", "▲", "■", "★", "♥")
+    var target by remember { mutableStateOf("★") }
+    var tiles by remember { mutableStateOf(List(16) { symbols.random() }) }
+    var score by remember { mutableIntStateOf(0) }
+    var message by remember { mutableStateOf("نماد هدف را در جدول پیدا کن.") }
+    fun next() {
+        target = symbols.random()
+        val items = MutableList(16) { symbols.filter { it != target }.random() }
+        items[(0..15).random()] = target
+        tiles = items.shuffled()
+        message = "مرحله تازه؛ با دقت نگاه کن."
+    }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        PageTitle("دفتر رشد شخصی", "این دفتر خصوصی است و نوشته‌ها روی همین گوشی ذخیره می‌شوند.")
+        PageTitle("بازی تمرکز دیداری", "نماد هدف را از میان شکل‌های مشابه پیدا کن.")
+        InfoCard("نماد هدف: $target", "فقط روی شکلی بزن که با نماد هدف یکسان است.", SoftAmber, "🎯")
+        Text("امتیاز: $score", color = Purple, fontWeight = FontWeight.Bold)
+        tiles.chunked(4).forEach { rowItems ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                rowItems.forEach { symbol ->
+                    Card(modifier = Modifier.weight(1f), onClick = { if (symbol == target) { score++; next() } else message = "این شکل هدف نبود؛ دوباره دقت کن." }, colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(13.dp)) {
+                        Box(Modifier.fillMaxWidth().height(62.dp), contentAlignment = Alignment.Center) { Text(symbol, color = Purple, fontSize = 27.sp) }
+                    }
+                }
+            }
+        }
+        Text(message, color = Teal, fontWeight = FontWeight.Bold)
+        OutlinedButton(onClick = { score = 0; next() }, modifier = Modifier.fillMaxWidth()) { Text("شروع دوباره") }
+    }
+}
+
+@Composable
+private fun JournalScreen(note: String, date: String, dates: List<String>, onChange: (String) -> Unit, onSelect: (String) -> Unit, onSave: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        PageTitle("دفتر رشد شخصی", "برای هر روز یادداشت جداگانه ذخیره کن و بعداً به آن برگرد.")
         InfoCard("سه پرسش برای امروز", "۱. امروز چه کار خوبی انجام دادم؟\n۲. چه چیزی یاد گرفتم؟\n۳. فردا چه رفتاری را بهتر می‌کنم؟", SoftTeal, "✍️")
-        OutlinedTextField(
-            value = note,
-            onValueChange = onChange,
-            modifier = Modifier.fillMaxWidth().height(230.dp),
-            label = { Text("یادداشت‌های من") },
-            placeholder = { Text("اینجا بنویس...") },
-            shape = RoundedCornerShape(16.dp),
-            colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = Color.White, focusedContainerColor = Color.White)
-        )
-        Text("یادداشت‌ها فقط در حافظه محلی برنامه ذخیره می‌شوند. از نوشتن اطلاعات محرمانه یا رمزهای شخصی خودداری کن.", color = Color(0xFF77718D), fontSize = 11.sp, lineHeight = 18.sp)
+        Text("تاریخ یادداشت: $date", color = Purple, fontWeight = FontWeight.Bold)
+        OutlinedTextField(value = note, onValueChange = onChange, modifier = Modifier.fillMaxWidth().height(210.dp), label = { Text("یادداشت‌های این روز") }, placeholder = { Text("اینجا بنویس...") }, shape = RoundedCornerShape(16.dp))
+        Button(onClick = onSave, modifier = Modifier.fillMaxWidth()) { Text("ذخیره یادداشت این روز") }
+        Text("یادداشت‌های ذخیره‌شده:", color = Ink, fontWeight = FontWeight.Bold)
+        if (dates.isEmpty()) Text("هنوز یادداشتی ذخیره نشده است.", color = Color.Gray)
+        dates.forEach { d -> OutlinedButton(onClick = { onSelect(d) }, modifier = Modifier.fillMaxWidth()) { Text(if (d == date) "● $d (انتخاب‌شده)" else "○ $d") } }
     }
 }
 
 @Composable
-private fun WeekScreen(checked: List<Boolean>, onToggle: (Int, Boolean) -> Unit) {
-    val titles = listOf("آشنایی با توفیق الهی", "تمرین شکرگزاری", "تلاش همراه با توکل", "شناخت یک نقطه قوت", "محاسبه نفس با مهربانی", "شنیدن یک نصیحت خوب", "مرور آموخته‌ها و انتخاب یک عادت خوب")
-    val details = listOf("برای یک کار خوب دعا کن و قدمی عملی بردار.", "سه نعمتی را که امروز بابت آن‌ها سپاسگزاری می‌کنی، به یاد بیاور.", "یک کار ارزشمند را به قدم‌های کوچک تقسیم کن و شروع کن.", "یکی از توانایی‌هایت را بشناس و برای استفاده درست از آن برنامه بریز.", "رفتار امروزت را مرور کن و اگر لازم بود راه جبران پیدا کن.", "به سخن خیرخواهانه گوش بده و درستی آن را بسنج.", "سه کلید را مرور کن و یک تمرین را برای هفته آینده انتخاب کن.")
+private fun WeekScreen(checked: List<Boolean>, notes: List<String>, onToggle: (Int, Boolean) -> Unit, onNote: (Int, String) -> Unit, onSave: (Int) -> Unit) {
+    val titles = listOf("آشنایی با توفیق الهی", "تمرین شکرگزاری", "تلاش همراه با توکل", "شناخت یک نقطه قوت", "محاسبه نفس با مهربانی", "شنیدن یک نصیحت خوب", "مرور آموخته‌ها")
+    val details = listOf("برای یک کار خوب دعا کن و قدمی عملی بردار.", "سه نعمت امروز را به یاد بیاور.", "یک کار ارزشمند را به قدم‌های کوچک تقسیم کن.", "یکی از توانایی‌هایت را برای کار خوب به کار ببر.", "رفتار امروزت را مرور کن و راه جبران را بیاب.", "به سخن خیرخواهانه گوش بده و درستی آن را بسنج.", "سه کلید را مرور و یک عادت خوب انتخاب کن.")
     Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
-        PageTitle("چالش هفت‌روزه", "با سرعت خودت پیش برو؛ اگر یک روز جا ماندی، ادامه بده.")
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("پیشرفت چالش", color = Ink, fontWeight = FontWeight.Bold)
-            Spacer(Modifier.weight(1f))
-            Text("${checked.count { it }} از ۷ روز", color = Purple, fontWeight = FontWeight.Bold)
-        }
+        PageTitle("چالش هفت‌روزه", "برای هر روز تمرین را انجام بده، یادداشت بنویس و ذخیره کن.")
+        Text("پیشرفت: ${checked.count { it }} از ۷ روز", color = Purple, fontWeight = FontWeight.Bold)
         LinearProgressIndicator(progress = { checked.count { it } / 7f }, modifier = Modifier.fillMaxWidth().height(8.dp), color = Teal)
         titles.forEachIndexed { i, title ->
             Card(colors = CardDefaults.cardColors(containerColor = if (checked[i]) SoftTeal else Color.White), shape = RoundedCornerShape(15.dp)) {
-                Row(Modifier.fillMaxWidth().padding(11.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = checked[i], onCheckedChange = { onToggle(i, it) })
-                    Column(Modifier.weight(1f)) {
-                        Text("روز ${i + 1}: $title", color = Ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                        Text(details[i], color = Color(0xFF77718D), fontSize = 11.sp, lineHeight = 18.sp)
+                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked[i], onCheckedChange = { onToggle(i, it) })
+                        Column(Modifier.weight(1f)) {
+                            Text("روز ${i + 1}: $title", color = Ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text(details[i], color = Color(0xFF77718D), fontSize = 11.sp, lineHeight = 18.sp)
+                        }
                     }
+                    OutlinedTextField(value = notes[i], onValueChange = { onNote(i, it) }, modifier = Modifier.fillMaxWidth().height(105.dp), label = { Text("یادداشت روز ${i + 1}") }, placeholder = { Text("تجربه، آموخته یا تصمیم امروزت را بنویس...") })
+                    Button(onClick = { onSave(i) }, modifier = Modifier.fillMaxWidth()) { Text("ذخیره یادداشت روز ${i + 1}") }
                 }
             }
         }
