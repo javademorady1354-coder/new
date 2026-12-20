@@ -20,7 +20,9 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalLayoutDirection
-import java.time.LocalDate
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 private val Ink = Color(0xFF292443)
 private val Purple = Color(0xFF6957D8)
@@ -46,7 +48,7 @@ class MainActivity : ComponentActivity() {
             var quizAnswered by remember { mutableStateOf(false) }
             var storyChoice by remember { mutableIntStateOf(-1) }
             var storyAnswered by remember { mutableStateOf(false) }
-            var missionDone by remember { mutableStateOf(prefs.getBoolean("mission_${LocalDate.now().toString()}", false)) }
+            var missionDone by remember { mutableStateOf(prefs.getBoolean("mission_${currentDateKey()}", false)) }
             var tasks by remember { mutableStateOf((0..2).map { prefs.getBoolean("task_$it", false) }) }
             var week by remember { mutableStateOf((0..6).map { prefs.getBoolean("week_$it", false) }) }
             var completedStories by remember { mutableIntStateOf(prefs.getInt("stories_done", 0)) }
@@ -89,7 +91,7 @@ class MainActivity : ComponentActivity() {
                                         done = missionDone,
                                         onToggle = {
                                             missionDone = it
-                                            prefs.edit().putBoolean("mission_${LocalDate.now()}", it).apply()
+                                            prefs.edit().putBoolean("mission_${currentDateKey()}", it).apply()
                                         }
                                     )
                                     "story" -> StoryScreen(
@@ -456,3 +458,6 @@ private fun BadgesScreen(tasksDone: Int, weekDone: Int, missionDone: Boolean, st
         InfoCard("یادت باشد", "ارزش رشد به تعداد نشان‌ها نیست؛ مهم این است که آموخته‌ها کم‌کم وارد زندگی واقعی شوند.", SoftPurple, "💜")
     }
 }
+
+
+private fun currentDateKey(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
