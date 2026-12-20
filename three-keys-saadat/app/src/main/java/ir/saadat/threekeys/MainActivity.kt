@@ -218,7 +218,7 @@ private fun HomeScreen(missionDone: Boolean, progress: Int, onOpen: (String) -> 
                 Text("• افزایش سرعت مطالعه\\n• تقویت تمرکز و حافظه\\n• درک بهتر و عمیق‌تر مطالب\\n• مدیریت زمان و یادگیری مؤثرتر", color = Ink, fontSize = 14.sp, lineHeight = 25.sp)
                 Divider(color = SoftPurple)
                 Text("تماس: ۰۹۳۵۴۱۷۴۹۳۷", color = Purple, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                Text("شناسه ایتا و بله: Yafatematozzahraashfaeelana", color = Ink, fontSize = 12.sp)
+                Text("شناسه ایتا و بله: Yafatematozzahraeshfaeelana", color = Ink, fontSize = 12.sp)
             }
         }
         Text("«مؤمن به سه خصلت نیاز دارد...»", color = Purple, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
