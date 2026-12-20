@@ -228,7 +228,7 @@ private fun HomeScreen(missionDone: Boolean, progress: Int, onOpen: (String) -> 
         Card(colors = CardDefaults.cardColors(containerColor = SoftCoral), shape = RoundedCornerShape(20.dp)) {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("🚀 تبلیغ دوره تندخوانی", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                Text("با چشم بخواند و ذهن بفهمد", color = Purple, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text("چشم بخواند و ذهن بفهمد", color = Purple, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 Text("ویژه علاقه‌مندان به مطالعه، یادگیری و استفاده بهتر از زمان", color = Ink, fontSize = 12.sp, lineHeight = 20.sp)
                 Divider(color = Coral.copy(alpha = 0.35f))
                 Text("📞 شماره تماس: ۰۹۳۵۴۱۷۴۹۳۷", color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
