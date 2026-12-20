@@ -175,6 +175,7 @@ private fun HomeScreen(missionDone: Boolean, progress: Int, onOpen: (String) -> 
             Column(Modifier.weight(1f)) {
                 Text("سلام! به دنیای رشد خوش آمدی", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 Text("هر روز یک قدم به سوی انسان بهتر", color = Color(0xFF77718D), fontSize = 12.sp)
+                Text("تولیدکننده: جواد مرادی طیولا", color = Purple, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
             Text("✨", fontSize = 34.sp)
         }
@@ -223,6 +224,16 @@ private fun HomeScreen(missionDone: Boolean, progress: Int, onOpen: (String) -> 
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             FeatureCard("🏅", "نشان‌های من", "دستاوردهای مثبت", SoftAmber, Modifier.weight(1f)) { onOpen("badges") }
             FeatureCard("☀️", "تمرین روزانه", "سه گام ساده", SoftBlue, Modifier.weight(1f)) { onOpen("practice") }
+        }
+        Card(colors = CardDefaults.cardColors(containerColor = SoftCoral), shape = RoundedCornerShape(20.dp)) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("🚀 تبلیغ دوره تندخوانی", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                Text("با چشم بخواند و ذهن بفهمد", color = Purple, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text("ویژه علاقه‌مندان به مطالعه، یادگیری و استفاده بهتر از زمان", color = Ink, fontSize = 12.sp, lineHeight = 20.sp)
+                Divider(color = Coral.copy(alpha = 0.35f))
+                Text("📞 شماره تماس: ۰۹۳۵۴۱۷۴۹۳۷", color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text("شناسه ایتا و بله: Yafatematozzahraeshfaeelana", color = Ink, fontSize = 12.sp)
+            }
         }
         Text("«مؤمن به سه خصلت نیاز دارد...»", color = Purple, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
     }
