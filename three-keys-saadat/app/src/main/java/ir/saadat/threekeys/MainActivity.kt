@@ -211,6 +211,16 @@ private fun HomeScreen(missionDone: Boolean, progress: Int, onOpen: (String) -> 
             modifier = Modifier.fillMaxWidth(),
             contentScale = ContentScale.FillWidth
         )
+        Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("کلاس تندخوانی", color = Purple, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                Text("با چشم بخواند و ذهن بفهمد", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text("• افزایش سرعت مطالعه\\n• تقویت تمرکز و حافظه\\n• درک بهتر و عمیق‌تر مطالب\\n• مدیریت زمان و یادگیری مؤثرتر", color = Ink, fontSize = 14.sp, lineHeight = 25.sp)
+                Divider(color = SoftPurple)
+                Text("تماس: ۰۹۳۵۴۱۷۴۹۳۷", color = Purple, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                Text("شناسه ایتا و بله: Yafatematozzahraashfaeelana", color = Ink, fontSize = 12.sp)
+            }
+        }
         Text("«مؤمن به سه خصلت نیاز دارد...»", color = Purple, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
     }
 }
