@@ -3,6 +3,7 @@ package ir.saadat.threekeys
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -14,6 +15,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
@@ -225,16 +228,12 @@ private fun HomeScreen(missionDone: Boolean, progress: Int, onOpen: (String) -> 
             FeatureCard("🏅", "نشان‌های من", "دستاوردهای مثبت", SoftAmber, Modifier.weight(1f)) { onOpen("badges") }
             FeatureCard("☀️", "تمرین روزانه", "سه گام ساده", SoftBlue, Modifier.weight(1f)) { onOpen("practice") }
         }
-        Card(colors = CardDefaults.cardColors(containerColor = SoftCoral), shape = RoundedCornerShape(20.dp)) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("🚀 تبلیغ دوره تندخوانی", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                Text("چشم بخواند و ذهن بفهمد", color = Purple, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                Text("ویژه علاقه‌مندان به مطالعه، یادگیری و استفاده بهتر از زمان", color = Ink, fontSize = 12.sp, lineHeight = 20.sp)
-                Divider(color = Coral.copy(alpha = 0.35f))
-                Text("📞 شماره تماس: ۰۹۳۵۴۱۷۴۹۳۷", color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                Text("شناسه ایتا و بله: Yafatematozzahraeshfaeelana", color = Ink, fontSize = 12.sp)
-            }
-        }
+        Image(
+            painter = painterResource(id = R.drawable.tandkhani_ad),
+            contentDescription = "بنر تبلیغاتی کلاس تندخوانی",
+            modifier = Modifier.fillMaxWidth(),
+            contentScale = ContentScale.FillWidth
+        )
         Text("«مؤمن به سه خصلت نیاز دارد...»", color = Purple, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
     }
 }
