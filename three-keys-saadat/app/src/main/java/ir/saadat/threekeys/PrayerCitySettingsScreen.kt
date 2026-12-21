@@ -155,7 +155,7 @@ private fun postAdhanNotification(context: Context, title: String) {
 }
 class AdhanAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val prefs = context.getSharedPreferences("three_keys_saadat", Context.MODE_PRIVATE)
+        val prefs = context.getSharedPreferences("saadat_local", Context.MODE_PRIVATE)
         if (!prefs.getBoolean("adhan_enabled", false)) return
         postAdhanNotification(context, intent.getStringExtra("title") ?: "نماز")
         val tomorrow = Calendar.getInstance(TimeZone.getTimeZone("Asia/Tehran")).apply { add(Calendar.DAY_OF_YEAR, 1) }
@@ -216,6 +216,7 @@ fun PrayerCitySettingsScreen(prefs: SharedPreferences) {
                     onClick = {
                         selectedCity = item.name
                         prefs.edit().putString("prayer_city", item.name).apply()
+                        if (adhanEnabled) scheduleAdhan(context, prefs)
                         search = ""
                         expanded = false
                     },
@@ -236,11 +237,11 @@ fun PrayerCitySettingsScreen(prefs: SharedPreferences) {
                 Text("محاسبه بر پایه تاریخ جاری ایران و مختصات شهر انتخابی", color = Color(0xFF42665F), fontSize = 12.sp)
                 OutlinedButton(onClick = { methodExpanded = !methodExpanded }, modifier = Modifier.fillMaxWidth()) { Text("روش محاسبه: $methodTitle  ▾") }
                 if (methodExpanded) prayerMethods.forEach { method ->
-                    TextButton(onClick = { methodTitle = method.title; prefs.edit().putString("prayer_method", method.title).apply(); methodExpanded = false }, modifier = Modifier.fillMaxWidth()) { Text(if (method.title == methodTitle) "✓  ${method.title}" else method.title) }
+                    TextButton(onClick = { methodTitle = method.title; prefs.edit().putString("prayer_method", method.title).apply(); if (adhanEnabled) scheduleAdhan(context, prefs); methodExpanded = false }, modifier = Modifier.fillMaxWidth()) { Text(if (method.title == methodTitle) "✓  ${method.title}" else method.title) }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = !hanafi, onClick = { hanafi = false; prefs.edit().putBoolean("prayer_hanafi", false).apply() }, label = { Text("عصر شافعی") })
-                    FilterChip(selected = hanafi, onClick = { hanafi = true; prefs.edit().putBoolean("prayer_hanafi", true).apply() }, label = { Text("عصر حنفی") })
+                    FilterChip(selected = !hanafi, onClick = { hanafi = false; prefs.edit().putBoolean("prayer_hanafi", false).apply(); if (adhanEnabled) scheduleAdhan(context, prefs) }, label = { Text("عصر شافعی") })
+                    FilterChip(selected = hanafi, onClick = { hanafi = true; prefs.edit().putBoolean("prayer_hanafi", true).apply(); if (adhanEnabled) scheduleAdhan(context, prefs) }, label = { Text("عصر حنفی") })
                 }
                 val chosenMethod = prayerMethods.firstOrNull { it.title == methodTitle } ?: prayerMethods.first()
                 calculatePrayerTimes(city.latitude, city.longitude, chosenMethod, hanafi).forEach { item ->
@@ -270,6 +271,7 @@ fun PrayerCitySettingsScreen(prefs: SharedPreferences) {
             onClick = {
                 selectedCity = "قم"
                 prefs.edit().putString("prayer_city", "قم").apply()
+                if (adhanEnabled) scheduleAdhan(context, prefs)
                 search = ""
                 expanded = false
             },
