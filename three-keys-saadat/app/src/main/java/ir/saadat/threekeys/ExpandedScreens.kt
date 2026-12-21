@@ -321,6 +321,9 @@ fun ExpandedQuizHubScreen(onFocusGame: () -> Unit, onCorrect: () -> Unit) {
         }
     }
     Text(message, color = ETeal, fontSize = 12.sp)
+    if (opened.size == 2 && opened.none { it in matched }) {
+        OutlinedButton(onClick = { opened = emptyList() }, modifier = Modifier.fillMaxWidth()) { Text("پنهان کردن کارت‌ها و ادامه") }
+    }
     if (matched.size == 8) ECard("آفرین!", "همه جفت‌ها را در $moves حرکت پیدا کردی. دور بعد تعداد حرکت‌ها را کمتر کن.", EAmber)
     OutlinedButton(onClick = { cards = (icons + icons).shuffled(); opened = emptyList(); matched = emptySet(); moves = 0; message = "دور تازه آغاز شد." }, modifier = Modifier.fillMaxWidth()) { Text("شروع دوباره") }
 }
