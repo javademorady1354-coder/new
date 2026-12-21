@@ -4,6 +4,8 @@ import android.os.Bundle
 import android.media.AudioManager
 import android.media.ToneGenerator
 import android.content.SharedPreferences
+import android.content.Intent
+import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -40,10 +42,20 @@ private val SoftCoral = Color(0xFFFFE9EE)
 private val SoftAmber = Color(0xFFFFF2DC)
 private val SoftBlue = Color(0xFFE7F1FC)
 
+private object MessengerLinkLauncher {
+    lateinit var appContext: android.content.Context
+    fun open(url: String) {
+        runCatching {
+            appContext.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+    }
+}
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val prefs = getSharedPreferences("saadat_local", MODE_PRIVATE)
+        MessengerLinkLauncher.appContext = applicationContext
         setContent {
             var page by remember { mutableStateOf("home") }
             var weekNotes by remember { mutableStateOf((0..6).map { prefs.getString("week_note_$it", "") ?: "" }) }
@@ -212,8 +224,8 @@ private fun HomeScreen(missionDone: Boolean, progress: Int, onOpen: (String) -> 
                 Text("یادگیری مهارت‌های مطالعه، افزایش تمرکز، تقویت حافظه و درک بهتر مطالب", color = Ink, fontSize = 14.sp, lineHeight = 24.sp)
                 Divider(color = SoftPurple)
                 Text("☎ تماس: ۰۹۳۵۴۱۷۴۹۳۷", color = Purple, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                Text("پیام‌رسان بله: Yafatematozzahraeshfaeelana", color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                Text("پیام‌رسان ایتا: Yafatematozzahraeshfaeelana", color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text("پیام‌رسان بله: @Yafatematozzahraeshfaeelana", color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable { contextStartMessenger("https://ble.ir/Yafatematozzahraeshfaeelana") })
+                Text("پیام‌رسان ایتا: @Yafatematozzahraeshfaeelana", color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable { contextStartMessenger("https://eitaa.com/Yafatematozzahraeshfaeelana") })
             }
         }
         Text("«مؤمن به سه خصلت نیاز دارد...»", color = Purple, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
