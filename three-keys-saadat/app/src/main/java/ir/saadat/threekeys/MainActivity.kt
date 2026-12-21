@@ -225,13 +225,19 @@ private fun HomeScreen(missionDone: Boolean, progress: Int, onOpen: (String) -> 
         }
         Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp), elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)) {
             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                Text("🌟 کلاس‌های تندخوانی و تقویت حافظه", color = Purple, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-                Text("«چشم بخواند و ذهن بفهمد»", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-                Text("یادگیری مهارت‌های مطالعه، افزایش تمرکز، تقویت حافظه و درک بهتر مطالب", color = Ink, fontSize = 14.sp, lineHeight = 24.sp)
+                Text("📚 کتاب‌هایتان منتظر مانده‌اند؟", color = Purple, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
+                Text("صفحه را می‌خوانید و آخرش یادتان نیست چه خواندید؟ اسم‌ها و نکته‌ها زود از ذهنتان می‌پرند؟", color = Ink, fontSize = 14.sp, lineHeight = 23.sp)
                 Divider(color = SoftPurple)
-                Text("☎ تماس: ۰۹۳۵۴۱۷۴۹۳۷", color = Purple, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                Text("پیام‌رسان بله: @Yafatematozzahraeshfaeelana", color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable { MessengerLinkLauncher.open("https://ble.ir/Yafatematozzahraeshfaeelana") })
-                Text("پیام‌رسان ایتا: @Yafatematozzahraeshfaeelana", color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable { MessengerLinkLauncher.open("https://eitaa.com/Yafatematozzahraeshfaeelana") })
+                Text("🚀 دورهٔ تندخوانی و تقویت حافظه", color = Purple, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                Text("هوشمندتر بخوانید، بهتر به خاطر بسپارید!", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text("«چشم بخواند و ذهن بفهمد»", color = Purple, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                Text("✅ افزایش سرعت مطالعه همراه با توجه به درک مطلب\n✅ تکنیک‌های کاربردی حافظه: قصر ذهن، تصویرسازی و مرور فاصله‌دار\n✅ تمرین تمرکز و خلاصه‌برداری\n✅ سنجش سرعت و درک مطلب در ابتدا و پایان دوره", color = Ink, fontSize = 13.sp, lineHeight = 22.sp)
+                Text("🎯 مناسب دانش‌آموزان، دانشجویان، داوطلبان آزمون، کارمندان و علاقه‌مندان به کتاب و دانش", color = Ink, fontSize = 13.sp, lineHeight = 22.sp)
+                Text("🎁 جلسهٔ اول رایگان  |  ظرفیت محدود", color = Purple, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                Divider(color = SoftPurple)
+                Text("📞 ثبت‌نام و تماس: ۰۹۳۵۴۱۷۴۹۳۷", color = Purple, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                Text("ارسال پیام در پیام‌رسان بله: @Yafatematozzahraeshfaeelana", color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable { MessengerLinkLauncher.open("https://ble.ir/Yafatematozzahraeshfaeelana") })
+                Text("ارسال پیام در پیام‌رسان ایتا: @Yafatematozzahraeshfaeelana", color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable { MessengerLinkLauncher.open("https://eitaa.com/Yafatematozzahraeshfaeelana") })
             }
         }
         Text("«مؤمن به سه خصلت نیاز دارد...»", color = Purple, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
