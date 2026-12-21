@@ -1,6 +1,8 @@
 package ir.saadat.threekeys
 
 import android.os.Bundle
+import android.media.AudioManager
+import android.media.ToneGenerator
 import android.content.SharedPreferences
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -268,7 +270,7 @@ private fun HadithScreen() {
 @Composable
 private fun DetailScreen() {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        PageTitle("شرح مفصل حدیث", "سه خصلت در کنار هم، الگویی برای رشد ایمانی و اخلاقی")
+        PageTitle("توضیح حدیث", "سه خصلت در کنار هم، الگویی برای رشد ایمانی و اخلاقی")
         InfoCard("۱. توفیق الهی؛ یاری خواستن و حرکت کردن", "توفیق الهی یعنی از خدا برای پیمودن راه درست یاری بخواهیم و خود نیز از فرصت‌ها درست استفاده کنیم. دعا جای تلاش را نمی‌گیرد؛ به تلاش جهت، امید و معنا می‌دهد. کسی که می‌خواهد راستگوتر باشد، هم از خدا کمک می‌خواهد و هم در موقعیت‌های واقعی راستگویی را تمرین می‌کند.", SoftBlue, "🤲")
         InfoCard("نمونه‌های روزمره", "پیش از شروع درس یا کار نیت خوب داشته باشیم؛ برای تصمیم دشوار دعا کنیم؛ از تنبلی فاصله بگیریم؛ و فرصت کمک به دیگران را غنیمت بشماریم.", Color.White, "🌱")
         InfoCard("۲. واعظ درونی؛ وجدان بیدار و محاسبه نفس", "واعظ درونی انسان را به انصاف، مسئولیت‌پذیری و اصلاح دعوت می‌کند. این صدا نباید به سرزنش و ناامیدی تبدیل شود. هدف آن دیدن واقعیت، پذیرفتن سهم خود و پیدا کردن راه جبران است.", SoftTeal, "🪞")
@@ -455,11 +457,18 @@ private fun TimeToolsScreen() {
     var elapsed by remember { mutableStateOf(0L) }
     var timerMinutes by remember { mutableIntStateOf(5) }
     var remaining by remember { mutableStateOf(300L) }
+    val alarmTone = remember { ToneGenerator(AudioManager.STREAM_ALARM, 100) }
+    DisposableEffect(alarmTone) { onDispose { alarmTone.release() } }
     LaunchedEffect(running, mode) {
         while (running) {
             kotlinx.coroutines.delay(if (mode == "stopwatch") 100L else 1000L)
             if (mode == "stopwatch") elapsed += 100L
-            else if (remaining > 1L) remaining -= 1L else { remaining = 0L; running = false }
+            else if (remaining > 1L) remaining -= 1L
+            else {
+                remaining = 0L
+                running = false
+                alarmTone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 2500)
+            }
         }
     }
     fun clock(ms: Long): String {
