@@ -3,7 +3,6 @@ package ir.saadat.threekeys
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -15,8 +14,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
@@ -103,6 +100,7 @@ class MainActivity : ComponentActivity() {
                                         onCorrect = { completedQuizzes++; prefs.edit().putInt("quizzes_done", completedQuizzes).apply() }
                                     )
                                     "focus" -> FocusGameScreen()
+                                    "settings" -> PrayerCitySettingsScreen(prefs)
                                     "journal" -> JournalScreen(
                                         note = note, date = noteDate, dates = savedNoteDates,
                                         onChange = { note = it },
@@ -205,20 +203,16 @@ private fun HomeScreen(missionDone: Boolean, progress: Int, onOpen: (String) -> 
             FeatureCard("🏅", "نشان‌های من", "دستاوردهای مثبت", SoftAmber, Modifier.weight(1f)) { onOpen("badges") }
             FeatureCard("☀️", "تمرین روزانه", "سه گام ساده", SoftBlue, Modifier.weight(1f)) { onOpen("practice") }
         }
-        Image(
-            painter = painterResource(id = R.drawable.tandkhani_ad),
-            contentDescription = "بنر تبلیغاتی کلاس تندخوانی",
-            modifier = Modifier.fillMaxWidth(),
-            contentScale = ContentScale.FillWidth
-        )
-        Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)) {
-            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("کلاس تندخوانی", color = Purple, fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
-                Text("با چشم بخواند و ذهن بفهمد", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                Text("• افزایش سرعت مطالعه\\n• تقویت تمرکز و حافظه\\n• درک بهتر و عمیق‌تر مطالب\\n• مدیریت زمان و یادگیری مؤثرتر", color = Ink, fontSize = 14.sp, lineHeight = 25.sp)
+        FeatureCard("⚙️", "تنظیمات شهر و اذان", "انتخاب شهر برای اوقات شرعی", SoftPurple, Modifier.fillMaxWidth()) { onOpen("settings") }
+        Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp), elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)) {
+            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                Text("🌟 کلاس‌های تندخوانی و تقویت حافظه", color = Purple, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                Text("«چشم بخواند و ذهن بفهمد»", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                Text("یادگیری مهارت‌های مطالعه، افزایش تمرکز، تقویت حافظه و درک بهتر مطالب", color = Ink, fontSize = 14.sp, lineHeight = 24.sp)
                 Divider(color = SoftPurple)
-                Text("تماس: ۰۹۳۵۴۱۷۴۹۳۷", color = Purple, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                Text("شناسه ایتا و بله: Yafatematozzahraeshfaeelana", color = Ink, fontSize = 12.sp)
+                Text("☎ تماس: ۰۹۳۵۴۱۷۴۹۳۷", color = Purple, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                Text("پیام‌رسان بله: Yafatematozzahraeshfaeelana", color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text("پیام‌رسان ایتا: Yafatematozzahraeshfaeelana", color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
             }
         }
         Text("«مؤمن به سه خصلت نیاز دارد...»", color = Purple, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
@@ -385,29 +379,54 @@ private fun FocusGameScreen() {
     var target by remember { mutableStateOf("★") }
     var tiles by remember { mutableStateOf(List(16) { symbols.random() }) }
     var score by remember { mutableIntStateOf(0) }
-    var message by remember { mutableStateOf("نماد هدف را در جدول پیدا کن.") }
+    var message by remember { mutableStateOf("مدت بازی را انتخاب کن و شروع کن.") }
+    var selectedDuration by remember { mutableIntStateOf(60) }
+    var remainingSeconds by remember { mutableIntStateOf(60) }
+    var running by remember { mutableStateOf(false) }
+    LaunchedEffect(running, remainingSeconds) {
+        if (running && remainingSeconds > 0) {
+            kotlinx.coroutines.delay(1000)
+            remainingSeconds -= 1
+        } else if (running && remainingSeconds == 0) {
+            running = false
+            message = "زمان بازی تمام شد؛ امتیاز نهایی تو $score است."
+        }
+    }
     fun next() {
         target = symbols.random()
         val items = MutableList(16) { symbols.filter { it != target }.random() }
         items[(0..15).random()] = target
         tiles = items.shuffled()
-        message = "مرحله تازه؛ با دقت نگاه کن."
     }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        PageTitle("بازی تمرکز دیداری", "نماد هدف را از میان شکل‌های مشابه پیدا کن.")
+        PageTitle("بازی تمرکز دیداری", "نماد هدف را از میان شکل‌های مشابه پیدا کن؛ زمان بازی را خودت تعیین کن.")
+        Text("مدت بازی", color = Ink, fontWeight = FontWeight.Bold)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            listOf(30, 60, 90, 120).forEach { seconds ->
+                FilterChip(
+                    selected = selectedDuration == seconds,
+                    onClick = { if (!running) { selectedDuration = seconds; remainingSeconds = seconds } },
+                    label = { Text(if (seconds < 60) "$seconds ثانیه" else "${seconds / 60} دقیقه") }
+                )
+            }
+        }
+        InfoCard("زمان باقی‌مانده: $remainingSeconds ثانیه", "نماد هدف را پیدا کن. با پایان زمان، بازی متوقف می‌شود.", SoftAmber, "⏱️")
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = { if (!running) { remainingSeconds = selectedDuration; score = 0; next(); running = true; message = "بازی شروع شد؛ با دقت ادامه بده." } }, modifier = Modifier.weight(1f), enabled = !running) { Text("شروع بازی") }
+            OutlinedButton(onClick = { running = false; remainingSeconds = selectedDuration; score = 0; next(); message = "بازی از نو آماده است." }, modifier = Modifier.weight(1f)) { Text("شروع دوباره") }
+        }
         InfoCard("نماد هدف: $target", "فقط روی شکلی بزن که با نماد هدف یکسان است.", SoftAmber, "🎯")
         Text("امتیاز: $score", color = Purple, fontWeight = FontWeight.Bold)
         tiles.chunked(4).forEach { rowItems ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 rowItems.forEach { symbol ->
-                    Card(modifier = Modifier.weight(1f), onClick = { if (symbol == target) { score++; next() } else message = "این شکل هدف نبود؛ دوباره دقت کن." }, colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(13.dp)) {
+                    Card(modifier = Modifier.weight(1f), onClick = { if (running) { if (symbol == target) { score++; next() } else message = "این شکل هدف نبود؛ دوباره دقت کن." } }, colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(13.dp)) {
                         Box(Modifier.fillMaxWidth().height(62.dp), contentAlignment = Alignment.Center) { Text(symbol, color = Purple, fontSize = 27.sp) }
                     }
                 }
             }
         }
         Text(message, color = Teal, fontWeight = FontWeight.Bold)
-        OutlinedButton(onClick = { score = 0; next() }, modifier = Modifier.fillMaxWidth()) { Text("شروع دوباره") }
     }
 }
 
