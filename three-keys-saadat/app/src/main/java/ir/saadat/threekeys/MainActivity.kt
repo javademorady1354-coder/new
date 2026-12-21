@@ -113,13 +113,7 @@ class MainActivity : ComponentActivity() {
                                         stories = completedStories,
                                         quizzes = completedQuizzes
                                     )
-                                    "practice" -> PracticeScreen(
-                                        checked = tasks,
-                                        onToggle = { i, v ->
-                                            tasks = tasks.toMutableList().also { it[i] = v }
-                                            prefs.edit().putBoolean("task_$i", v).apply()
-                                        }
-                                    )
+                                    "practice" -> PracticeScreen(prefs)
                                     else -> HomeScreen(missionDone, 0) { page = it }
                                 }
                             }
@@ -568,25 +562,78 @@ private fun WeekScreen(checked: List<Boolean>, notes: List<String>, onToggle: (I
 }
 
 @Composable
-private fun PracticeScreen(checked: List<Boolean>, onToggle: (Int, Boolean) -> Unit) {
-    val tasks = listOf(
+private fun PracticeScreen(prefs: SharedPreferences) {
+    val defaults = listOf(
         "برای یک کار خیر دعا کردم و قدمی عملی برداشتم.",
         "رفتار و تصمیم‌های امروز خود را بدون سرزنش بررسی کردم.",
         "به یک تذکر یا دیدگاه متفاوت با دقت گوش دادم."
     )
+    var refresh by remember { mutableIntStateOf(0) }
+    val tasks = remember(refresh) {
+        val stored = prefs.getString("practice_texts", null)
+        if (stored == null) defaults else stored.split("\u001F").filter { it.isNotBlank() }
+    }
+    var draft by remember { mutableStateOf("") }
+    var editingIndex by remember { mutableIntStateOf(-1) }
+    var editText by remember { mutableStateOf("") }
+    val doneCount = tasks.indices.count { prefs.getBoolean("practice_done_$it", false) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        PageTitle("تمرین روزانه", "سه تمرین ساده برای به‌کاربستن حدیث")
+        PageTitle("تمرین روزانه", "سه تمرین پیشنهادی آماده است؛ می‌توانی آن‌ها را ویرایش کنی یا تمرین تازه‌ای بیفزایی.")
         tasks.forEachIndexed { i, task ->
-            Card(colors = CardDefaults.cardColors(containerColor = if (checked[i]) SoftTeal else Color.White), shape = RoundedCornerShape(15.dp)) {
-                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = checked[i], onCheckedChange = { onToggle(i, it) })
-                    Text(task, color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
+            Card(colors = CardDefaults.cardColors(containerColor = if (prefs.getBoolean("practice_done_$i", false)) SoftTeal else Color.White), shape = RoundedCornerShape(15.dp)) {
+                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(
+                            checked = prefs.getBoolean("practice_done_$i", false),
+                            onCheckedChange = { prefs.edit().putBoolean("practice_done_$i", it).apply(); refresh++ }
+                        )
+                        Text(task, color = Ink, fontSize = 13.sp, lineHeight = 21.sp, modifier = Modifier.weight(1f))
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { editingIndex = i; editText = task }, modifier = Modifier.weight(1f)) { Text("ویرایش") }
+                        OutlinedButton(
+                            onClick = {
+                                val updated = tasks.toMutableList().also { it.removeAt(i) }
+                                prefs.edit().putString("practice_texts", updated.joinToString("\u001F")).apply()
+                                refresh++
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) { Text("حذف") }
+                    }
                 }
             }
         }
-        Text("پیشرفت ثبت‌شده: ${checked.count { it }} از ۳", color = Purple, fontWeight = FontWeight.Bold)
-        LinearProgressIndicator(progress = { checked.count { it } / 3f }, modifier = Modifier.fillMaxWidth().height(8.dp), color = Teal)
-        Text("تمرین‌ها برای یادگیری و رشد هستند؛ لازم نیست هر روز همه آن‌ها کامل شوند.", color = Color(0xFF77718D), fontSize = 11.sp)
+        Text("تمرین‌های انجام‌شده: $doneCount از ${tasks.size}", color = Purple, fontWeight = FontWeight.Bold)
+        LinearProgressIndicator(progress = { if (tasks.isEmpty()) 0f else doneCount.toFloat() / tasks.size }, modifier = Modifier.fillMaxWidth().height(8.dp), color = Teal)
+        if (editingIndex >= 0) {
+            OutlinedTextField(value = editText, onValueChange = { editText = it }, modifier = Modifier.fillMaxWidth(), label = { Text("ویرایش تمرین") })
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = {
+                        val updated = tasks.toMutableList()
+                        if (editingIndex in updated.indices && editText.isNotBlank()) updated[editingIndex] = editText.trim()
+                        prefs.edit().putString("practice_texts", updated.joinToString("\u001F")).apply()
+                        editingIndex = -1
+                        refresh++
+                    },
+                    enabled = editText.isNotBlank(),
+                    modifier = Modifier.weight(1f)
+                ) { Text("ذخیره ویرایش") }
+                OutlinedButton(onClick = { editingIndex = -1 }, modifier = Modifier.weight(1f)) { Text("انصراف") }
+            }
+        }
+        OutlinedTextField(value = draft, onValueChange = { draft = it }, modifier = Modifier.fillMaxWidth(), label = { Text("نوشتن تمرین جدید") })
+        Button(
+            onClick = {
+                val updated = (tasks + draft.trim()).filter { it.isNotBlank() }
+                prefs.edit().putString("practice_texts", updated.joinToString("\u001F")).apply()
+                draft = ""
+                refresh++
+            },
+            enabled = draft.isNotBlank(),
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("افزودن تمرین") }
+        Text("تمرین‌ها برای یادگیری و رشد هستند؛ می‌توانی آن‌ها را متناسب با هدف خودت تنظیم کنی.", color = Color(0xFF77718D), fontSize = 11.sp)
     }
 }
 
