@@ -485,9 +485,9 @@ private fun JournalScreen(prefs: SharedPreferences) {
                         OutlinedButton(
                             onClick = {
                                 if (entry.id == "legacy") {
-                                    prefs.edit().putString("journal_$selectedDate", entry.text).remove("journal_$selectedDate").apply()
+                                    prefs.edit().remove("journal_$selectedDate").apply()
                                     val id = System.currentTimeMillis().toString()
-                                    prefs.edit().putString("$datePrefix$id:text", entry.text).putBoolean("$datePrefix$id:locked", false).apply()
+                                    prefs.edit().putString("$datePrefix$id:text", entry.text).putBoolean("$datePrefix$id:locked", true).apply()
                                 } else {
                                     prefs.edit().putBoolean("$datePrefix${entry.id}:locked", !entry.locked).apply()
                                 }
