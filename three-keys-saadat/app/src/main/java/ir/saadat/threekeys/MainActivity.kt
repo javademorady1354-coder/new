@@ -101,6 +101,8 @@ class MainActivity : ComponentActivity() {
                                     "settings" -> PrayerCitySettingsScreen(prefs)
                                     "tools" -> TimeToolsScreen()
                                     "contribution" -> ContributionScreen()
+                                    "calendar" -> TripleCalendarScreen()
+                                    "hadith" -> DailyWisdomScreen()
                                     "journal" -> JournalScreen(prefs)
                                     "week" -> ExpandedWeekScreen(
                                         checked = week, notes = weekNotes,
@@ -193,6 +195,10 @@ private fun HomeScreen(missionDone: Boolean, progress: Int, onOpen: (String) -> 
             FeatureCard("☀️", "تمرین روزانه", "سه گام ساده", SoftBlue, Modifier.weight(1f)) { onOpen("practice") }
         }
         FeatureCard("⚙️", "تنظیمات شهر و اذان", "انتخاب شهر برای اوقات شرعی", SoftPurple, Modifier.fillMaxWidth()) { onOpen("settings") }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            FeatureCard("📅", "تقویم سه‌گانه", "شمسی، میلادی و قمری", SoftAmber, Modifier.weight(1f)) { onOpen("calendar") }
+            FeatureCard("📜", "حکمت روز", "حدیث و منبع", SoftTeal, Modifier.weight(1f)) { onOpen("hadith") }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             FeatureCard("⏱️", "کرنومتر و تایمر", "ابزار مدیریت زمان", SoftBlue, Modifier.weight(1f)) { onOpen("tools") }
             FeatureCard("🤝", "مشارکت مردمی", "حمایت از تولید محتوای فرهنگی", SoftTeal, Modifier.weight(1f)) { onOpen("contribution") }
@@ -363,6 +369,82 @@ private fun QuizScreen(onFocusGame: () -> Unit, onCorrect: () -> Unit) {
             Button(onClick = { if (i == qs.lastIndex) { i = 0; score = 0 } else i++; selected = -1; checked = false }, modifier = Modifier.fillMaxWidth()) { Text(if (i == qs.lastIndex) "شروع دور تازه" else "پرسش بعدی") }
         }
         OutlinedButton(onClick = onFocusGame, modifier = Modifier.fillMaxWidth()) { Text("🎯 بازی تمرکز دیداری") }
+    }
+}
+
+private fun gregorianJdn(y: Int, m: Int, d: Int): Int {
+    val a = (14 - m) / 12
+    val yy = y + 4800 - a
+    val mm = m + 12 * a - 3
+    return d + (153 * mm + 2) / 5 + 365 * yy + yy / 4 - yy / 100 + yy / 400 - 32045
+}
+
+private fun jalaliDate(y: Int, m: Int, d: Int): String {
+    val gdm = intArrayOf(0,31,59,90,120,151,181,212,243,273,304,334)
+    val gy2 = if (m > 2) y + 1 else y
+    var days = 355666 + 365 * y + (gy2 + 3) / 4 - (gy2 + 99) / 100 + (gy2 + 399) / 400 + d + gdm[m - 1]
+    var jy = -1595 + 33 * (days / 12053)
+    days %= 12053
+    jy += 4 * (days / 1461); days %= 1461
+    if (days > 365) { jy += (days - 1) / 365; days = (days - 1) % 365 }
+    val jm = if (days < 186) 1 + days / 31 else 7 + (days - 186) / 30
+    val jd = if (days < 186) 1 + days % 31 else 1 + (days - 186) % 30
+    val names = listOf("", "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند")
+    return "$jd ${names[jm]} $jy"
+}
+
+private fun islamicCivilDate(y: Int, m: Int, d: Int): String {
+    val jd = gregorianJdn(y, m, d)
+    var l = jd - 1948440 + 10632
+    val n = (l - 1) / 10631
+    l = l - 10631 * n + 354
+    val j = ((10985 - l) / 5316) * ((50 * l) / 17719) + (l / 5670) * ((43 * l) / 15238)
+    l = l - ((30 - j) / 15) * ((17719 * j) / 50) - (j / 16) * ((15238 * j) / 43) + 29
+    val month = (24 * l) / 709
+    val day = l - (709 * month) / 24
+    val year = 30 * n + j - 30
+    val names = listOf("", "محرم", "صفر", "ربیع‌الاول", "ربیع‌الثانی", "جمادی‌الاول", "جمادی‌الثانی", "رجب", "شعبان", "رمضان", "شوال", "ذی‌القعده", "ذی‌الحجه")
+    return "$day ${names[month]} $year"
+}
+
+@Composable
+private fun TripleCalendarScreen() {
+    val today = remember { java.util.Calendar.getInstance() }
+    val y = today.get(java.util.Calendar.YEAR)
+    val m = today.get(java.util.Calendar.MONTH) + 1
+    val d = today.get(java.util.Calendar.DAY_OF_MONTH)
+    val gregorian = remember { SimpleDateFormat("d MMMM yyyy", Locale("fa")).format(today.time) }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        PageTitle("تقویم سه‌گانه", "تاریخ امروز در سه گاه‌شمار؛ تاریخ قمری این بخش محاسباتی و تقریبی است.")
+        InfoCard("تاریخ شمسی", jalaliDate(y, m, d), SoftTeal, "🌱")
+        InfoCard("تاریخ میلادی", gregorian, SoftBlue, "🌍")
+        InfoCard("تاریخ قمری محاسباتی", islamicCivilDate(y, m, d), SoftAmber, "🌙")
+        InfoCard("توضیح مهم", "تاریخ قمری نمایش‌داده‌شده بر پایه تقویم حسابی است و ممکن است با تقویم رسمی محل زندگی یا رؤیت هلال یک روز تفاوت داشته باشد. برای مناسبت‌های شرعی، تقویم معتبر محلی را ملاک قرار بده.", SoftPurple, "ℹ️")
+    }
+}
+
+@Composable
+private fun DailyWisdomScreen() {
+    val items = listOf(
+        Triple("الكلمة الطيبة صدقة", "سخن نیکو صدقه است.", "صحیح بخاری، حدیث ۲۹۸۹؛ صحیح مسلم، حدیث ۱۰۰۹"),
+        Triple("لا يؤمن أحدكم حتى يحب لأخيه ما يحب لنفسه", "هیچ‌یک از شما ایمان کامل ندارد تا آنچه برای خود دوست دارد، برای برادرش نیز دوست بدارد.", "صحیح بخاری، حدیث ۱۳؛ صحیح مسلم، حدیث ۴۵"),
+        Triple("من كان يؤمن بالله واليوم الآخر فليقل خيراً أو ليصمت", "هر کس به خدا و روز واپسین ایمان دارد، سخن نیک بگوید یا سکوت کند.", "صحیح بخاری، حدیث ۶۰۱۸؛ صحیح مسلم، حدیث ۴۷"),
+        Triple("يسروا ولا تعسروا وبشروا ولا تنفروا", "آسان بگیرید و سخت نگیرید؛ مژده دهید و دیگران را گریزان نکنید.", "صحیح بخاری، حدیث ۶۹؛ صحیح مسلم، حدیث ۱۷۳۴")
+    )
+    val dayIndex = remember { (java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_YEAR) - 1) % items.size }
+    val item = items[dayIndex]
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        PageTitle("حکمت روز", "هر روز یک روایت کوتاه همراه با ترجمه و نشانی منبع.")
+        Card(colors = CardDefaults.cardColors(containerColor = SoftPurple), shape = RoundedCornerShape(20.dp)) {
+            Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("روایت امروز", color = Purple, fontWeight = FontWeight.Bold)
+                Text(item.first, color = Ink, fontSize = 21.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                Divider(color = Purple.copy(alpha = 0.25f))
+                Text(item.second, color = Ink, fontSize = 17.sp, lineHeight = 29.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            }
+        }
+        InfoCard("منبع روایت", item.third, SoftBlue, "📚")
+        Text("این مجموعه نمونه‌ای از روایات نقل‌شده در منابع حدیثی اهل‌سنت است؛ برای بررسی سند و برداشت فقهی، به متن کامل و نظر متخصص مراجعه شود.", color = Color(0xFF77718D), fontSize = 12.sp, lineHeight = 21.sp)
     }
 }
 
