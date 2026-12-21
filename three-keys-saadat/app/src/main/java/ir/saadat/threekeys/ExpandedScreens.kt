@@ -80,7 +80,7 @@ fun ExpandedStoryScreen() {
     var index by remember { mutableIntStateOf(0) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         ETitle("داستان‌های مرتبط با حدیث", "۱۸ موقعیت متنوع درباره توفیق، خودنگری و پذیرش نصیحت")
-        Text("داستان \${index + 1} از \${stories.size}", color = EPurple, fontWeight = FontWeight.Bold)
+        Text("داستان شماره ${index + 1} از ${stories.size}", color = EPurple, fontWeight = FontWeight.Bold)
         ECard(stories[index].first, stories[index].second, EBlue)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = { index = (index - 1 + stories.size) % stories.size }, modifier = Modifier.weight(1f)) { Text("داستان قبلی") }
