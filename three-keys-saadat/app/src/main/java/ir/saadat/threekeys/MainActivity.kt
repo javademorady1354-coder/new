@@ -635,6 +635,7 @@ private fun JournalScreen(prefs: SharedPreferences) {
     var searchQuery by remember { mutableStateOf("") }
     var editingId by remember { mutableStateOf<String?>(null) }
     var editDraft by remember { mutableStateOf("") }
+    var pendingNavigation by remember { mutableStateOf<String?>(null) }
     var refresh by remember { mutableIntStateOf(0) }
 
     val datePrefix = "journal_entry:$selectedDate:"
@@ -665,13 +666,24 @@ private fun JournalScreen(prefs: SharedPreferences) {
         }
     }
 
+    val requestNavigation: (String) -> Unit = { action ->
+        if (draft.isNotBlank() || editingId != null) {
+            pendingNavigation = action
+        } else {
+            if (action == "today") selectedDate = currentDateKey()
+            draft = ""
+            editingId = null
+            editDraft = ""
+        }
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         PageTitle("دفتر رشد شخصی", "هر روز می‌توانی چند یادداشت مستقل بنویسی؛ یادداشت‌های قفل‌شده در برابر حذف اتفاقی محافظت می‌شوند.")
         InfoCard("سه پرسش برای امروز", "۱. امروز چه کار خوبی انجام دادم؟\\n۲. چه چیزی یاد گرفتم؟\\n۳. فردا چه رفتاری را بهتر می‌کنم؟", SoftTeal, "✍️")
         Text("تاریخ انتخاب‌شده: ${toJalaliDisplay(selectedDate)}", color = Purple, fontWeight = FontWeight.Bold)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { selectedDate = currentDateKey(); draft = ""; editingId = null }, modifier = Modifier.weight(1f)) { Text("رفتن به امروز") }
-            OutlinedButton(onClick = { draft = ""; editingId = null }, modifier = Modifier.weight(1f)) { Text("یادداشت تازه") }
+            Button(onClick = { requestNavigation("today") }, modifier = Modifier.weight(1f)) { Text("رفتن به امروز") }
+            OutlinedButton(onClick = { requestNavigation("new") }, modifier = Modifier.weight(1f)) { Text("یادداشت تازه") }
         }
         OutlinedTextField(
             value = searchQuery, onValueChange = { searchQuery = it },
@@ -786,6 +798,25 @@ private fun JournalScreen(prefs: SharedPreferences) {
             OutlinedButton(onClick = { selectedDate = day; draft = ""; editingId = null }, modifier = Modifier.fillMaxWidth()) {
                 Text(if (day == selectedDate) "● ${toJalaliDisplay(day)} (انتخاب‌شده)" else "○ ${toJalaliDisplay(day)}")
             }
+        }
+        if (pendingNavigation != null) {
+            AlertDialog(
+                onDismissRequest = { pendingNavigation = null },
+                title = { Text("یادداشت ذخیره نشده است") },
+                text = { Text("متن فعلی هنوز ذخیره نشده است. اگر ادامه بدهید، این نوشته از بین می‌رود. آیا می‌خواهید بدون ذخیره ادامه دهید؟") },
+                confirmButton = {
+                    TextButton(onClick = {
+                        if (pendingNavigation == "today") selectedDate = currentDateKey()
+                        draft = ""
+                        editingId = null
+                        editDraft = ""
+                        pendingNavigation = null
+                    }) { Text("ادامه بدون ذخیره") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { pendingNavigation = null }) { Text("بازگشت به یادداشت") }
+                }
+            )
         }
     }
 }
