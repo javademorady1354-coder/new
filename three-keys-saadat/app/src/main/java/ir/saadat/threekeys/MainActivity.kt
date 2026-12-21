@@ -632,7 +632,11 @@ private data class JournalEntry(val id: String, val text: String, val locked: Bo
 private fun JournalScreen(prefs: SharedPreferences) {
     var selectedDate by remember { mutableStateOf(currentDateKey()) }
     var draft by remember { mutableStateOf("") }
+    var searchQuery by remember { mutableStateOf("") }
+    var editingId by remember { mutableStateOf<String?>(null) }
+    var editDraft by remember { mutableStateOf("") }
     var refresh by remember { mutableIntStateOf(0) }
+
     val datePrefix = "journal_entry:$selectedDate:"
     val savedDates = remember(refresh) {
         (prefs.all.keys.filter { it.startsWith("journal_entry:") }.mapNotNull { key ->
@@ -651,13 +655,41 @@ private fun JournalScreen(prefs: SharedPreferences) {
         val legacy = prefs.getString("journal_$selectedDate", null)
         if (!legacy.isNullOrBlank()) listOf(JournalEntry("legacy", legacy, false)) + found else found
     }
+    val matchingDates = remember(searchQuery, refresh, savedDates) {
+        val query = searchQuery.trim()
+        if (query.isBlank()) emptyList() else savedDates.filter { day ->
+            val prefix = "journal_entry:$day:"
+            val hasMatch = prefs.all.keys.filter { it.startsWith(prefix) && it.endsWith(":text") }
+                .any { key -> (prefs.getString(key, "") ?: "").contains(query, ignoreCase = true) }
+            hasMatch || (prefs.getString("journal_$day", null)?.contains(query, ignoreCase = true) == true)
+        }
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         PageTitle("دفتر رشد شخصی", "هر روز می‌توانی چند یادداشت مستقل بنویسی؛ یادداشت‌های قفل‌شده در برابر حذف اتفاقی محافظت می‌شوند.")
         InfoCard("سه پرسش برای امروز", "۱. امروز چه کار خوبی انجام دادم؟\\n۲. چه چیزی یاد گرفتم؟\\n۳. فردا چه رفتاری را بهتر می‌کنم؟", SoftTeal, "✍️")
         Text("تاریخ انتخاب‌شده: ${toJalaliDisplay(selectedDate)}", color = Purple, fontWeight = FontWeight.Bold)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { selectedDate = currentDateKey(); draft = "" }, modifier = Modifier.weight(1f)) { Text("رفتن به امروز") }
-            OutlinedButton(onClick = { draft = "" }, modifier = Modifier.weight(1f)) { Text("یادداشت تازه") }
+            Button(onClick = { selectedDate = currentDateKey(); draft = ""; editingId = null }, modifier = Modifier.weight(1f)) { Text("رفتن به امروز") }
+            OutlinedButton(onClick = { draft = ""; editingId = null }, modifier = Modifier.weight(1f)) { Text("یادداشت تازه") }
+        }
+        OutlinedTextField(
+            value = searchQuery, onValueChange = { searchQuery = it },
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text("جست‌وجو در یادداشت‌های ذخیره‌شده") },
+            placeholder = { Text("کلمه‌ای از متن یادداشت را بنویس...") },
+            singleLine = true,
+            shape = RoundedCornerShape(16.dp)
+        )
+        if (searchQuery.isNotBlank()) {
+            Text("نتایج جست‌وجو در روزهای گذشته:", color = Ink, fontWeight = FontWeight.Bold)
+            if (matchingDates.isEmpty()) Text("یادداشتی با این عبارت پیدا نشد.", color = Color.Gray)
+            matchingDates.forEach { day ->
+                OutlinedButton(
+                    onClick = { selectedDate = day; draft = ""; editingId = null },
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("مشاهده یادداشت‌های ${toJalaliDisplay(day)}") }
+            }
         }
         OutlinedTextField(
             value = draft, onValueChange = { draft = it },
@@ -683,8 +715,41 @@ private fun JournalScreen(prefs: SharedPreferences) {
         entries.forEach { entry ->
             Card(colors = CardDefaults.cardColors(containerColor = if (entry.locked) SoftAmber else Color.White), shape = RoundedCornerShape(15.dp)) {
                 Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(entry.text, color = Ink, fontSize = 14.sp, lineHeight = 23.sp)
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (editingId == entry.id) {
+                        OutlinedTextField(
+                            value = editDraft, onValueChange = { editDraft = it },
+                            modifier = Modifier.fillMaxWidth().height(130.dp),
+                            label = { Text("ویرایش یادداشت") }
+                        )
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(
+                                onClick = {
+                                    if (editDraft.isNotBlank()) {
+                                        if (entry.id == "legacy") {
+                                            prefs.edit().putString("journal_$selectedDate", editDraft.trim()).apply()
+                                        } else {
+                                            prefs.edit().putString("$datePrefix${entry.id}:text", editDraft.trim()).apply()
+                                        }
+                                        editingId = null
+                                        editDraft = ""
+                                        refresh++
+                                    }
+                                },
+                                enabled = editDraft.isNotBlank(),
+                                modifier = Modifier.weight(1f)
+                            ) { Text("ذخیره ویرایش") }
+                            OutlinedButton(onClick = { editingId = null; editDraft = "" }, modifier = Modifier.weight(1f)) { Text("انصراف") }
+                        }
+                    } else {
+                        Text(entry.text, color = Ink, fontSize = 14.sp, lineHeight = 23.sp)
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (!entry.locked && editingId != entry.id) {
+                            OutlinedButton(
+                                onClick = { editingId = entry.id; editDraft = entry.text },
+                                modifier = Modifier.weight(1f)
+                            ) { Text("ویرایش") }
+                        }
                         OutlinedButton(
                             onClick = {
                                 if (entry.id == "legacy") {
@@ -694,6 +759,7 @@ private fun JournalScreen(prefs: SharedPreferences) {
                                 } else {
                                     prefs.edit().putBoolean("$datePrefix${entry.id}:locked", !entry.locked).apply()
                                 }
+                                editingId = null
                                 refresh++
                             },
                             modifier = Modifier.weight(1f)
@@ -703,12 +769,13 @@ private fun JournalScreen(prefs: SharedPreferences) {
                                 if (!entry.locked) {
                                     if (entry.id == "legacy") prefs.edit().remove("journal_$selectedDate").apply()
                                     else prefs.edit().remove("$datePrefix${entry.id}:text").remove("$datePrefix${entry.id}:locked").apply()
+                                    editingId = null
                                     refresh++
                                 }
                             },
                             enabled = !entry.locked,
                             modifier = Modifier.weight(1f)
-                        ) { Text("حذف یادداشت") }
+                        ) { Text("حذف") }
                     }
                 }
             }
@@ -716,7 +783,7 @@ private fun JournalScreen(prefs: SharedPreferences) {
         Text("روزهای دارای یادداشت:", color = Ink, fontWeight = FontWeight.Bold)
         if (savedDates.isEmpty()) Text("هنوز روز دیگری ثبت نشده است.", color = Color.Gray)
         savedDates.forEach { day ->
-            OutlinedButton(onClick = { selectedDate = day; draft = "" }, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = { selectedDate = day; draft = ""; editingId = null }, modifier = Modifier.fillMaxWidth()) {
                 Text(if (day == selectedDate) "● ${toJalaliDisplay(day)} (انتخاب‌شده)" else "○ ${toJalaliDisplay(day)}")
             }
         }
