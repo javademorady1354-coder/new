@@ -1,6 +1,21 @@
 package ir.saadat.threekeys
 
 import android.content.SharedPreferences
+import android.Manifest
+import android.app.AlarmManager
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
@@ -49,9 +64,9 @@ private fun prayerClockTime(hour: Double): String {
     val total = (((hour * 60.0).toInt() % 1440) + 1440) % 1440
     return String.format(Locale.US, "%02d:%02d", total / 60, total % 60)
 }
-private fun calculatePrayerTimes(latitude: Double, longitude: Double, method: PrayerMethod, hanafi: Boolean): List<Pair<String, String>> {
+private fun calculatePrayerTimes(latitude: Double, longitude: Double, method: PrayerMethod, hanafi: Boolean, dateMillis: Long = System.currentTimeMillis()): List<Pair<String, String>> {
     val tz = TimeZone.getTimeZone("Asia/Tehran")
-    val cal = Calendar.getInstance(tz)
+    val cal = Calendar.getInstance(tz).apply { timeInMillis = dateMillis }
     val day = cal.get(Calendar.DAY_OF_YEAR)
     val days = if (cal.getActualMaximum(Calendar.DAY_OF_YEAR) == 366) 366.0 else 365.0
     val gamma = 2.0 * Math.PI / days * (day - 1)
@@ -76,6 +91,86 @@ private fun calculatePrayerTimes(latitude: Double, longitude: Double, method: Pr
     val maghrib = noon + maghribH
     return listOf("اذان صبح" to prayerClockTime(noon - fajrH), "طلوع آفتاب" to prayerClockTime(noon - sunriseH), "اذان ظهر" to prayerClockTime(noon), "عصر" to prayerClockTime(noon + asrH), "غروب آفتاب" to prayerClockTime(noon + sunsetH), "اذان مغرب" to prayerClockTime(maghrib), "اذان عشا" to prayerClockTime(noon + ishaH))
 }
+
+private val adhanItems = listOf("اذان صبح", "اذان ظهر", "عصر", "اذان مغرب", "اذان عشا")
+private const val ADHAN_CHANNEL_ID = "prayer_adhan"
+private fun adhanRequestCode(dayOfYear: Int, index: Int) = dayOfYear * 10 + index
+private fun adhanPendingIntent(context: Context, requestCode: Int, title: String): PendingIntent {
+    val intent = Intent(context, AdhanAlarmReceiver::class.java).putExtra("title", title).putExtra("request_code", requestCode)
+    return PendingIntent.getBroadcast(context, requestCode, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+}
+private fun ensureAdhanChannel(context: Context) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        manager.createNotificationChannel(NotificationChannel(ADHAN_CHANNEL_ID, "یادآوری اوقات نماز", NotificationManager.IMPORTANCE_HIGH).apply { description = "اعلان زمان‌های نماز" })
+    }
+}
+private fun scheduleAdhanForDate(context: Context, prefs: SharedPreferences, dateMillis: Long) {
+    val cityName = prefs.getString("prayer_city", "قم") ?: "قم"
+    val city = prayerCities.firstOrNull { it.name == cityName } ?: prayerCities.first()
+    val methodTitle = prefs.getString("prayer_method", prayerMethods.first().title) ?: prayerMethods.first().title
+    val method = prayerMethods.firstOrNull { it.title == methodTitle } ?: prayerMethods.first()
+    val hanafi = prefs.getBoolean("prayer_hanafi", false)
+    val times = calculatePrayerTimes(city.latitude, city.longitude, method, hanafi, dateMillis)
+    val tz = TimeZone.getTimeZone("Asia/Tehran")
+    val cal = Calendar.getInstance(tz).apply { timeInMillis = dateMillis }
+    val day = cal.get(Calendar.DAY_OF_YEAR)
+    val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+    adhanItems.forEachIndexed { index, title ->
+        val time = times.firstOrNull { it.first == title }?.second ?: return@forEachIndexed
+        val parts = time.split(":")
+        val at = (cal.clone() as Calendar).apply { set(Calendar.HOUR_OF_DAY, parts[0].toInt()); set(Calendar.MINUTE, parts[1].toInt()); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0) }
+        val requestCode = adhanRequestCode(day, index)
+        if (at.timeInMillis > System.currentTimeMillis()) alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.timeInMillis, adhanPendingIntent(context, requestCode, title))
+    }
+}
+private fun scheduleAdhan(context: Context, prefs: SharedPreferences) {
+    ensureAdhanChannel(context)
+    val now = Calendar.getInstance(TimeZone.getTimeZone("Asia/Tehran"))
+    scheduleAdhanForDate(context, prefs, now.timeInMillis)
+    val tomorrow = (now.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, 1) }
+    scheduleAdhanForDate(context, prefs, tomorrow.timeInMillis)
+}
+private fun cancelAdhan(context: Context) {
+    val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+    val now = Calendar.getInstance(TimeZone.getTimeZone("Asia/Tehran"))
+    repeat(3) { offset ->
+        val day = (now.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, offset) }.get(Calendar.DAY_OF_YEAR)
+        adhanItems.indices.forEach { index ->
+            val code = adhanRequestCode(day, index)
+            alarmManager.cancel(adhanPendingIntent(context, code, adhanItems[index]))
+        }
+    }
+}
+private fun postAdhanNotification(context: Context, title: String) {
+    ensureAdhanChannel(context)
+    if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
+    val notification = NotificationCompat.Builder(context, ADHAN_CHANNEL_ID)
+        .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+        .setContentTitle("وقت نماز")
+        .setContentText("اکنون زمان $title است.")
+        .setPriority(NotificationCompat.PRIORITY_HIGH)
+        .setAutoCancel(true).build()
+    NotificationManagerCompat.from(context).notify((title.hashCode() and 0x7fffffff), notification)
+}
+class AdhanAlarmReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val prefs = context.getSharedPreferences("three_keys_saadat", Context.MODE_PRIVATE)
+        if (!prefs.getBoolean("adhan_enabled", false)) return
+        postAdhanNotification(context, intent.getStringExtra("title") ?: "نماز")
+        val tomorrow = Calendar.getInstance(TimeZone.getTimeZone("Asia/Tehran")).apply { add(Calendar.DAY_OF_YEAR, 1) }
+        scheduleAdhanForDate(context, prefs, tomorrow.timeInMillis)
+    }
+}
+class AdhanBootReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
+            val prefs = context.getSharedPreferences("three_keys_saadat", Context.MODE_PRIVATE)
+            if (prefs.getBoolean("adhan_enabled", false)) scheduleAdhan(context, prefs)
+        }
+    }
+}
+
 @Composable
 fun PrayerCitySettingsScreen(prefs: SharedPreferences) {
     var selectedCity by remember { mutableStateOf(prefs.getString("prayer_city", "قم") ?: "قم") }
@@ -84,6 +179,13 @@ fun PrayerCitySettingsScreen(prefs: SharedPreferences) {
     var methodTitle by remember { mutableStateOf(prefs.getString("prayer_method", prayerMethods.first().title) ?: prayerMethods.first().title) }
     var methodExpanded by remember { mutableStateOf(false) }
     var hanafi by remember { mutableStateOf(prefs.getBoolean("prayer_hanafi", false)) }
+    var adhanEnabled by remember { mutableStateOf(prefs.getBoolean("adhan_enabled", false)) }
+    var permissionDenied by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) { adhanEnabled = true; prefs.edit().putBoolean("adhan_enabled", true).apply(); scheduleAdhan(context, prefs); permissionDenied = false }
+        else permissionDenied = true
+    }
     val city = prayerCities.firstOrNull { it.name == selectedCity } ?: prayerCities.first()
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
@@ -145,6 +247,23 @@ fun PrayerCitySettingsScreen(prefs: SharedPreferences) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text(item.first, color = Color(0xFF174B43), fontWeight = FontWeight.Medium); Text(item.second, color = Color(0xFF174B43), fontWeight = FontWeight.Bold) }
                 }
                 Text("این زمان‌ها برآورد نجومی‌اند و ممکن است با تقویم رسمی یا اعلام دفترهای محلی چند دقیقه اختلاف داشته باشند. برای برنامه عبادی، زمان اعلام‌شده مرجع محلی را ملاک قرار دهید.", color = Color(0xFF42665F), fontSize = 11.sp, lineHeight = 18.sp)
+            }
+        }
+        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF3E0))) {
+            Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column(Modifier.weight(1f)) {
+                        Text("یادآوری زمان نماز", color = Color(0xFF68420A), fontWeight = FontWeight.Bold)
+                        Text("اعلان متنی برای صبح، ظهر، عصر، مغرب و عشا", color = Color(0xFF765B32), fontSize = 12.sp)
+                    }
+                    Switch(checked = adhanEnabled, onCheckedChange = { enabled ->
+                        if (!enabled) { adhanEnabled = false; prefs.edit().putBoolean("adhan_enabled", false).apply(); cancelAdhan(context); permissionDenied = false }
+                        else if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) { permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }
+                        else { adhanEnabled = true; prefs.edit().putBoolean("adhan_enabled", true).apply(); scheduleAdhan(context, prefs); permissionDenied = false }
+                    })
+                }
+                if (permissionDenied) Text("مجوز اعلان داده نشد؛ از تنظیمات برنامه، اعلان‌ها را فعال کنید.", color = Color(0xFFB3261E), fontSize = 12.sp)
+                Text("این قابلیت اعلان متنی است و صدای اذان پخش نمی‌کند. برای دقت بیشتر، محدودیت‌های صرفه‌جویی باتری و اعلان‌های گوشی را بررسی کنید.", color = Color(0xFF765B32), fontSize = 11.sp, lineHeight = 17.sp)
             }
         }
         OutlinedButton(
