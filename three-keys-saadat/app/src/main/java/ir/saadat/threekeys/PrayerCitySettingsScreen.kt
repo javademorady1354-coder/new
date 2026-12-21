@@ -6,10 +6,6 @@ import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
-import android.app.Service
-import android.media.AudioAttributes
-import android.media.MediaPlayer
-import android.os.IBinder
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -18,8 +14,6 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
 import java.util.Calendar
 import java.util.Locale
@@ -177,81 +171,8 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
         if (!prefs.getBoolean("adhan_enabled", false)) return
         val prayerTitle = intent.getStringExtra("title") ?: "نماز"
         postAdhanNotification(context, prayerTitle)
-        val audioUri = prefs.getString("adhan_audio_uri", null)
-        if (!audioUri.isNullOrBlank()) {
-            try {
-                val playbackIntent = Intent(context, AdhanPlaybackService::class.java)
-                    .setAction(AdhanPlaybackService.ACTION_PLAY)
-                    .putExtra(AdhanPlaybackService.EXTRA_URI, audioUri)
-                    .putExtra(AdhanPlaybackService.EXTRA_TITLE, prayerTitle)
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(playbackIntent)
-                else context.startService(playbackIntent)
-            } catch (_: Exception) {
-                android.util.Log.e("AdhanAlarmReceiver", "Unable to start adhan audio playback")
-            }
-        }
         val tomorrow = Calendar.getInstance(TimeZone.getTimeZone("Asia/Tehran")).apply { add(Calendar.DAY_OF_YEAR, 1) }
         scheduleAdhanForDate(context, prefs, tomorrow.timeInMillis)
-    }
-}
-
-class AdhanPlaybackService : Service() {
-    private var player: MediaPlayer? = null
-    override fun onBind(intent: Intent?): IBinder? = null
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == ACTION_STOP) { stopPlayback(); return START_NOT_STICKY }
-        if (intent?.action != ACTION_PLAY) { stopSelf(startId); return START_NOT_STICKY }
-        val uriText = intent.getStringExtra(EXTRA_URI)
-        val title = intent.getStringExtra(EXTRA_TITLE) ?: "اذان"
-        if (uriText.isNullOrBlank()) { stopSelf(startId); return START_NOT_STICKY }
-        createPlaybackChannel()
-        val stopIntent = PendingIntent.getService(this, 9402, Intent(this, AdhanPlaybackService::class.java).setAction(ACTION_STOP), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val notification = NotificationCompat.Builder(this, PLAYBACK_CHANNEL)
-            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle("پخش صدای اذان")
-            .setContentText("در حال پخش: " + title)
-            .setOngoing(true)
-            .addAction(android.R.drawable.ic_media_pause, "توقف", stopIntent)
-            .build()
-        startForeground(9401, notification)
-        stopPlayerOnly()
-        try {
-            val media = MediaPlayer()
-            player = media
-            media.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
-            media.setWakeMode(this, android.os.PowerManager.PARTIAL_WAKE_LOCK)
-            media.setDataSource(this, android.net.Uri.parse(uriText))
-            media.setOnPreparedListener { it.start() }
-            media.setOnCompletionListener { stopPlayback() }
-            media.setOnErrorListener { _, _, _ -> stopPlayback(); true }
-            media.prepareAsync()
-        } catch (_: Exception) { stopPlayback() }
-        return START_NOT_STICKY
-    }
-    private fun createPlaybackChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            manager.createNotificationChannel(NotificationChannel(PLAYBACK_CHANNEL, "پخش صدای اذان", NotificationManager.IMPORTANCE_LOW))
-        }
-    }
-    private fun stopPlayerOnly() {
-        try { player?.setOnCompletionListener(null); player?.setOnErrorListener(null); player?.stop() } catch (_: Exception) { }
-        try { player?.release() } catch (_: Exception) { }
-        player = null
-    }
-    private fun stopPlayback() {
-        stopPlayerOnly()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) stopForeground(STOP_FOREGROUND_REMOVE)
-        else stopForeground(true)
-        stopSelf()
-    }
-    override fun onDestroy() { stopPlayerOnly(); super.onDestroy() }
-    companion object {
-        const val ACTION_PLAY = "ir.saadat.threekeys.action.PLAY_ADHAN"
-        const val ACTION_STOP = "ir.saadat.threekeys.action.STOP_ADHAN"
-        const val EXTRA_URI = "audio_uri"
-        const val EXTRA_TITLE = "prayer_title"
-        private const val PLAYBACK_CHANNEL = "adhan_audio_playback"
     }
 }
 
@@ -265,94 +186,6 @@ class AdhanBootReceiver : BroadcastReceiver() {
 }
 
 
-private data class AdhanVoice(val name: String, val sourceUrl: String, val note: String, val directAudioUrl: String? = null, val fileName: String? = null)
-private val adhanVoices = listOf(
-    AdhanVoice("آقاتی", "https://www.kazemian.net/زیباترین-اذان/", "محمد آقاتی", "https://www.kazemian.net/wp-content/uploads/2020/09/Azan.aghati_YasDL.com_.mp3", "azan_aghati.mp3"),
-    AdhanVoice("مؤذن‌زاده اردبیلی", "https://www.kazemian.net/زیباترین-اذان/", "رحیم مؤذن‌زاده اردبیلی", "https://www.kazemian.net/wp-content/uploads/۲۰۲۰/۰۹/موذنزاده.mp3", "azan_moazenzadeh_ardabili.mp3"),
-)
-
-@Composable
-private fun AdhanAudioSelection(prefs: SharedPreferences) {
-    val context = LocalContext.current
-    var audioUri by remember { mutableStateOf(prefs.getString("adhan_audio_uri", null)) }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) {
-            try {
-                context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                audioUri = uri.toString()
-                prefs.edit().putString("adhan_audio_uri", audioUri).apply()
-                android.widget.Toast.makeText(context, "فایل صوتی برای یادآوری‌های بعدی انتخاب شد.", android.widget.Toast.LENGTH_LONG).show()
-            } catch (_: Exception) {
-                android.widget.Toast.makeText(context, "دسترسی پایدار به فایل داده نشد؛ فایل دیگری انتخاب کنید.", android.widget.Toast.LENGTH_LONG).show()
-            }
-        }
-    }
-    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFEAF4FF))) {
-        Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            Text("انتخاب صدای اذان برای پخش خودکار", color = Color(0xFF174B78), fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-            Text("یک فایل صوتی از حافظه دستگاه انتخاب کنید. فایل باید در دستگاه باقی بماند و دسترسی آن برای برنامه حفظ شود.", color = Color(0xFF385A78), fontSize = 12.sp, lineHeight = 18.sp)
-            Text(if (audioUri.isNullOrBlank()) "هنوز فایلی انتخاب نشده است؛ در این حالت فقط اعلان متنی ارسال می‌شود." else "فایل انتخاب‌شده: " + (android.net.Uri.parse(audioUri).lastPathSegment ?: "فایل صوتی"), color = Color(0xFF174B78), fontSize = 12.sp)
-            OutlinedButton(onClick = { picker.launch(arrayOf("audio/*")) }, modifier = Modifier.fillMaxWidth()) { Text("انتخاب فایل صوتی از دستگاه") }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = {
-                    val uri = audioUri
-                    if (!uri.isNullOrBlank()) {
-                        val play = Intent(context, AdhanPlaybackService::class.java).setAction(AdhanPlaybackService.ACTION_PLAY)
-                            .putExtra(AdhanPlaybackService.EXTRA_URI, uri).putExtra(AdhanPlaybackService.EXTRA_TITLE, "آزمایش صدا")
-                        try { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(play) else context.startService(play) }
-                        catch (_: Exception) { android.widget.Toast.makeText(context, "پخش آزمایشی آغاز نشد؛ فایل یا مجوز آن را بررسی کنید.", android.widget.Toast.LENGTH_LONG).show() }
-                    }
-                }, enabled = !audioUri.isNullOrBlank(), modifier = Modifier.weight(1f)) { Text("آزمایش پخش") }
-                OutlinedButton(onClick = { context.startService(Intent(context, AdhanPlaybackService::class.java).setAction(AdhanPlaybackService.ACTION_STOP)) }, modifier = Modifier.weight(1f)) { Text("توقف صدا") }
-            }
-            TextButton(onClick = { audioUri = null; prefs.edit().remove("adhan_audio_uri").apply() }, enabled = !audioUri.isNullOrBlank(), modifier = Modifier.fillMaxWidth()) { Text("حذف فایل انتخاب‌شده") }
-            Text("پخش خودکار فقط پس از انتخاب فایل فعال می‌شود. از فایل‌هایی استفاده کنید که مالک آن هستید یا اجازه استفاده از آن‌ها را دارید.", color = Color(0xFF795548), fontSize = 11.sp, lineHeight = 17.sp)
-        }
-    }
-}
-
-@Composable
-private fun AdhanVoiceDownloads() {
-    val context = LocalContext.current
-    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFF1EDFF))) {
-        Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            Text("دریافت صدای اذان", color = Color(0xFF443477), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-            Text("در حال حاضر دو صدای آقاتی و مؤذن‌زاده اردبیلی در دسترس‌اند. گزینه‌هایی که مجوز معتبر استفاده از آن‌ها تأیید نشده بود، از فهرست حذف شدند.", color = Color(0xFF5D5575), fontSize = 12.sp, lineHeight = 18.sp)
-            adhanVoices.forEach { voice ->
-                Card(colors = CardDefaults.cardColors(containerColor = Color.White)) {
-                    Row(Modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Column(Modifier.weight(1f)) {
-                            Text(voice.name, color = Color(0xFF292443), fontWeight = FontWeight.Bold)
-                            Text(voice.note, color = Color(0xFF6C6680), fontSize = 11.sp)
-                        }
-                        TextButton(onClick = {
-                            if (voice.directAudioUrl != null && voice.fileName != null) {
-                                try {
-                                    val request = android.app.DownloadManager.Request(android.net.Uri.parse(voice.directAudioUrl))
-                                        .setTitle("اذان ${voice.name}")
-                                        .setDescription("دریافت فایل صوتی اذان")
-                                        .setMimeType("audio/mpeg")
-                                        .setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-                                        .setAllowedOverMetered(true)
-                                        .setAllowedOverRoaming(false)
-                                    val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as android.app.DownloadManager
-                                    manager.enqueue(request)
-                                    android.widget.Toast.makeText(context, "دانلود به صف دریافت‌ها اضافه شد.", android.widget.Toast.LENGTH_LONG).show()
-                                } catch (_: Exception) {
-                                    android.widget.Toast.makeText(context, "شروع دانلود ممکن نشد؛ صفحهٔ منبع باز می‌شود.", android.widget.Toast.LENGTH_LONG).show()
-                                    context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(voice.sourceUrl)))
-                                }
-                            } else {
-                                context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(voice.sourceUrl)))
-                            }
-                        }) { Text(if (voice.directAudioUrl != null) "دانلود فایل" else "بازکردن منبع") }
-                    }
-                }
-            }
-            Text("توجه: فایل‌ها در برنامه جاسازی نشده‌اند. دانلود با سرویس اندروید انجام می‌شود. پیش از استفاده یا بازنشر، شرایط مجوز و حقوق صاحب اثر را بررسی کنید.", color = Color(0xFF795548), fontSize = 11.sp, lineHeight = 17.sp)
-        }
-    }
-}
 @Composable
 fun PrayerCitySettingsScreen(prefs: SharedPreferences) {
     var selectedCity by remember { mutableStateOf(prefs.getString("prayer_city", "قم") ?: "قم") }
@@ -432,8 +265,6 @@ fun PrayerCitySettingsScreen(prefs: SharedPreferences) {
                 Text("این زمان‌ها برآورد نجومی‌اند و ممکن است با تقویم رسمی یا اعلام دفترهای محلی چند دقیقه اختلاف داشته باشند. برای برنامه عبادی، زمان اعلام‌شده مرجع محلی را ملاک قرار دهید.", color = Color(0xFF42665F), fontSize = 11.sp, lineHeight = 18.sp)
             }
         }
-        AdhanAudioSelection(prefs)
-        AdhanVoiceDownloads()
         Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF3E0))) {
             Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
