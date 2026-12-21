@@ -113,6 +113,8 @@ class MainActivity : ComponentActivity() {
                                     )
                                     "focus" -> FocusGameScreen()
                                     "settings" -> PrayerCitySettingsScreen(prefs)
+                                    "appSettings" -> AppSettingsScreen(onOpen = { page = it })
+                                    "update" -> UpdateScreen()
                                     "tools" -> TimeToolsScreen()
                                     "contribution" -> ContributionScreen()
                                     "calendar" -> TripleCalendarScreen()
@@ -209,6 +211,10 @@ private fun HomeScreen(missionDone: Boolean, progress: Int, onOpen: (String) -> 
             FeatureCard("☀️", "تمرین روزانه", "سه گام ساده", SoftBlue, Modifier.weight(1f)) { onOpen("practice") }
         }
         FeatureCard("⚙️", "تنظیمات شهر و اوقات شرعی", "انتخاب شهر و مشاهده زمان نمازها", SoftPurple, Modifier.fillMaxWidth()) { onOpen("settings") }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            FeatureCard("⚙️", "تنظیمات برنامه", "اطلاعات و تنظیمات", SoftPurple, Modifier.weight(1f)) { onOpen("appSettings") }
+            FeatureCard("🔄", "بروزرسانی برنامه", "دریافت نسخهٔ تازه", SoftBlue, Modifier.weight(1f)) { onOpen("update") }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             FeatureCard("📅", "تقویم سه‌گانه", "شمسی، میلادی و قمری", SoftAmber, Modifier.weight(1f)) { onOpen("calendar") }
             FeatureCard("📜", "حکمت روز", "حدیث و منبع", SoftTeal, Modifier.weight(1f)) { onOpen("wisdom") }
@@ -865,5 +871,45 @@ private fun BadgesScreen(tasksDone: Int, weekDone: Int, missionDone: Boolean, st
     }
 }
 
+
+
+@Composable
+private fun AppSettingsScreen(onOpen: (String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        PageTitle("تنظیمات برنامه", "مدیریت بخش‌های اصلی اپلیکیشن سه کلید سعادت")
+        InfoCard("نسخهٔ برنامه", "سه کلید سعادت ـ نسخهٔ ۲٫۰", SoftBlue, "📱")
+        Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp)) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("تنظیمات شهر و اوقات شرعی", color = Ink, fontWeight = FontWeight.Bold)
+                Text("انتخاب استان و شهر و مشاهدهٔ زمان‌های شرعی.", color = Color(0xFF77718D), fontSize = 12.sp)
+                Button(onClick = { onOpen("settings") }, modifier = Modifier.fillMaxWidth()) { Text("ورود به تنظیمات شهر") }
+            }
+        }
+        Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(16.dp)) {
+            Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("بروزرسانی برنامه", color = Ink, fontWeight = FontWeight.Bold)
+                Text("برای دریافت آخرین نسخه، صفحهٔ انتشار و فایل‌های ساخت را بررسی کن.", color = Color(0xFF77718D), fontSize = 12.sp)
+                Button(onClick = { onOpen("update") }, modifier = Modifier.fillMaxWidth()) { Text("بررسی بروزرسانی") }
+            }
+        }
+    }
+}
+
+@Composable
+private fun UpdateScreen() {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        PageTitle("بروزرسانی برنامه", "برای دریافت نسخهٔ جدید، فایل APK تازه را از صفحهٔ رسمی پروژه دریافت کن.")
+        InfoCard("روش بروزرسانی", "پس از آماده‌شدن نسخهٔ تازه، صفحهٔ ساخت‌های اندروید را باز کن، آخرین اجرای موفق را انتخاب کن و فایل APK را از بخش Artifacts دریافت کن. سپس فایل را روی گوشی نصب کن.", SoftTeal, "🔄")
+        Button(
+            onClick = { MessengerLinkLauncher.open("https://github.com/javademorady1354-coder/new/actions/workflows/build-three-keys-saadat.yml") },
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("مشاهدهٔ آخرین ساخت و دریافت APK") }
+        OutlinedButton(
+            onClick = { MessengerLinkLauncher.open("https://github.com/javademorady1354-coder/new/releases") },
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("مشاهدهٔ نسخه‌های منتشرشده") }
+        InfoCard("نکته", "بروزرسانی در این نسخه به‌صورت دستی انجام می‌شود و نصب نسخهٔ تازه ممکن است به تأیید شما نیاز داشته باشد؛ دکمهٔ داخل برنامه به‌تنهایی نصب خودکار انجام نمی‌دهد.", SoftAmber, "ℹ️")
+    }
+}
 
 private fun currentDateKey(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
