@@ -165,7 +165,7 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
 class AdhanBootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED) {
-            val prefs = context.getSharedPreferences("three_keys_saadat", Context.MODE_PRIVATE)
+            val prefs = context.getSharedPreferences("saadat_local", Context.MODE_PRIVATE)
             if (prefs.getBoolean("adhan_enabled", false)) scheduleAdhan(context, prefs)
         }
     }
