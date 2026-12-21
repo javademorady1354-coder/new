@@ -88,7 +88,7 @@ class MainActivity : ComponentActivity() {
                                         onOpen = { page = it; selectedTab = it }
                                     )
                                     "hadith" -> HadithScreen()
-                                    "detail" -> DetailScreen()
+                                    "detail" -> ExpandedDetailScreen()
                                     "path" -> PathScreen()
                                     "mission" -> MissionScreen(
                                         done = missionDone,
@@ -97,8 +97,8 @@ class MainActivity : ComponentActivity() {
                                             prefs.edit().putBoolean("mission_${currentDateKey()}", it).apply()
                                         }
                                     )
-                                    "story" -> StoryScreen()
-                                    "quiz" -> QuizScreen(
+                                    "story" -> ExpandedStoryScreen()
+                                    "quiz" -> ExpandedQuizHubScreen(
                                         onFocusGame = { page = "focus"; selectedTab = "quiz" },
                                         onCorrect = { completedQuizzes++; prefs.edit().putInt("quizzes_done", completedQuizzes).apply() }
                                     )
@@ -109,7 +109,7 @@ class MainActivity : ComponentActivity() {
                                         onSelect = { d -> noteDate = d; note = prefs.getString("journal_$d", "") ?: "" },
                                         onSave = { prefs.edit().putString("journal_$noteDate", note).apply(); savedNoteDates = (savedNoteDates + noteDate).distinct().sortedDescending() }
                                     )
-                                    "week" -> WeekScreen(
+                                    "week" -> ExpandedWeekScreen(
                                         checked = week, notes = weekNotes,
                                         onToggle = { i, v -> week = week.toMutableList().also { it[i] = v }; prefs.edit().putBoolean("week_$i", v).apply() },
                                         onNote = { i, v -> weekNotes = weekNotes.toMutableList().also { it[i] = v } },
