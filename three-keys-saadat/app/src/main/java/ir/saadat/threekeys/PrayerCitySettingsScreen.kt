@@ -243,7 +243,7 @@ class AdhanPlaybackService : Service() {
     private fun stopPlayback() {
         stopPlayerOnly()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) stopForeground(STOP_FOREGROUND_REMOVE)
-        else { @Suppress("DEPRECATION") stopForeground(true) }
+        else stopForeground(true)
         stopSelf()
     }
     override fun onDestroy() { stopPlayerOnly(); super.onDestroy() }
