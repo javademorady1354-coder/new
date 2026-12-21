@@ -196,7 +196,7 @@ private fun HomeScreen(missionDone: Boolean, progress: Int, onOpen: (String) -> 
             FeatureCard("🏅", "نشان‌های من", "دستاوردهای مثبت", SoftAmber, Modifier.weight(1f)) { onOpen("badges") }
             FeatureCard("☀️", "تمرین روزانه", "سه گام ساده", SoftBlue, Modifier.weight(1f)) { onOpen("practice") }
         }
-        FeatureCard("⚙️", "تنظیمات شهر و اذان", "انتخاب شهر برای اوقات شرعی", SoftPurple, Modifier.fillMaxWidth()) { onOpen("settings") }
+        FeatureCard("⚙️", "تنظیمات شهر و اوقات شرعی", "انتخاب شهر و مشاهده زمان نمازها", SoftPurple, Modifier.fillMaxWidth()) { onOpen("settings") }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             FeatureCard("📅", "تقویم سه‌گانه", "شمسی، میلادی و قمری", SoftAmber, Modifier.weight(1f)) { onOpen("calendar") }
             FeatureCard("📜", "حکمت روز", "حدیث و منبع", SoftTeal, Modifier.weight(1f)) { onOpen("wisdom") }
