@@ -64,7 +64,7 @@ private fun prayerClockTime(hour: Double): String {
     val total = (((hour * 60.0).toInt() % 1440) + 1440) % 1440
     return String.format(Locale.US, "%02d:%02d", total / 60, total % 60)
 }
-private fun calculatePrayerTimes(latitude: Double, longitude: Double, method: PrayerMethod, hanafi: Boolean, dateMillis: Long = System.currentTimeMillis()): List<Pair<String, String>> {
+private fun calculatePrayerTimes(latitude: Double, longitude: Double, method: PrayerMethod, dateMillis: Long = System.currentTimeMillis()): List<Pair<String, String>> {
     val tz = TimeZone.getTimeZone("Asia/Tehran")
     val cal = Calendar.getInstance(tz).apply { timeInMillis = dateMillis }
     val day = cal.get(Calendar.DAY_OF_YEAR)
@@ -85,8 +85,7 @@ private fun calculatePrayerTimes(latitude: Double, longitude: Double, method: Pr
     val sunsetH = hourAngle(-0.833)
     val maghribH = hourAngle(-4.5)
     val ishaH = hourAngle(-method.ishaAngle)
-    val asrFactor = if (hanafi) 2.0 else 1.0
-    val asrAltitude = Math.toDegrees(kotlin.math.atan(1.0 / (asrFactor + kotlin.math.tan(kotlin.math.abs(lat - decl)))))
+    val asrAltitude = Math.toDegrees(kotlin.math.atan(1.0 / (1.0 + kotlin.math.tan(kotlin.math.abs(lat - decl)))))
     val asrH = hourAngle(asrAltitude)
     val maghrib = noon + maghribH
     return listOf("اذان صبح" to prayerClockTime(noon - fajrH), "طلوع آفتاب" to prayerClockTime(noon - sunriseH), "اذان ظهر" to prayerClockTime(noon), "عصر" to prayerClockTime(noon + asrH), "غروب آفتاب" to prayerClockTime(noon + sunsetH), "اذان مغرب" to prayerClockTime(maghrib), "اذان عشا" to prayerClockTime(noon + ishaH))
@@ -110,8 +109,7 @@ private fun scheduleAdhanForDate(context: Context, prefs: SharedPreferences, dat
     val city = prayerCities.firstOrNull { it.name == cityName } ?: prayerCities.first()
     val methodTitle = prefs.getString("prayer_method", prayerMethods.first().title) ?: prayerMethods.first().title
     val method = prayerMethods.firstOrNull { it.title == methodTitle } ?: prayerMethods.first()
-    val hanafi = prefs.getBoolean("prayer_hanafi", false)
-    val times = calculatePrayerTimes(city.latitude, city.longitude, method, hanafi, dateMillis)
+    val times = calculatePrayerTimes(city.latitude, city.longitude, method, dateMillis)
     val tz = TimeZone.getTimeZone("Asia/Tehran")
     val cal = Calendar.getInstance(tz).apply { timeInMillis = dateMillis }
     val day = cal.get(Calendar.DAY_OF_YEAR)
@@ -195,7 +193,6 @@ fun PrayerCitySettingsScreen(prefs: SharedPreferences) {
     var expanded by remember { mutableStateOf(false) }
     var methodTitle by remember { mutableStateOf(prefs.getString("prayer_method", prayerMethods.first().title) ?: prayerMethods.first().title) }
     var methodExpanded by remember { mutableStateOf(false) }
-    var hanafi by remember { mutableStateOf(prefs.getBoolean("prayer_hanafi", false)) }
     var adhanEnabled by remember { mutableStateOf(prefs.getBoolean("adhan_enabled", false)) }
     var permissionDenied by remember { mutableStateOf(false) }
     val context = LocalContext.current
@@ -256,12 +253,8 @@ fun PrayerCitySettingsScreen(prefs: SharedPreferences) {
                 if (methodExpanded) prayerMethods.forEach { method ->
                     TextButton(onClick = { methodTitle = method.title; prefs.edit().putString("prayer_method", method.title).apply(); if (adhanEnabled) scheduleAdhan(context, prefs); methodExpanded = false }, modifier = Modifier.fillMaxWidth()) { Text(if (method.title == methodTitle) "✓  ${method.title}" else method.title) }
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(selected = !hanafi, onClick = { hanafi = false; prefs.edit().putBoolean("prayer_hanafi", false).apply(); if (adhanEnabled) scheduleAdhan(context, prefs) }, label = { Text("عصر شافعی") })
-                    FilterChip(selected = hanafi, onClick = { hanafi = true; prefs.edit().putBoolean("prayer_hanafi", true).apply(); if (adhanEnabled) scheduleAdhan(context, prefs) }, label = { Text("عصر حنفی") })
-                }
                 val chosenMethod = prayerMethods.firstOrNull { it.title == methodTitle } ?: prayerMethods.first()
-                calculatePrayerTimes(city.latitude, city.longitude, chosenMethod, hanafi).forEach { item ->
+                calculatePrayerTimes(city.latitude, city.longitude, chosenMethod).forEach { item ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Text(item.first, color = Color(0xFF174B43), fontWeight = FontWeight.Medium); Text(item.second, color = Color(0xFF174B43), fontWeight = FontWeight.Bold) }
                 }
                 Text("این زمان‌ها برآورد نجومی‌اند و ممکن است با تقویم رسمی یا اعلام دفترهای محلی چند دقیقه اختلاف داشته باشند. برای برنامه عبادی، زمان اعلام‌شده مرجع محلی را ملاک قرار دهید.", color = Color(0xFF42665F), fontSize = 11.sp, lineHeight = 18.sp)
