@@ -68,11 +68,12 @@ private fun calculatePrayerTimes(latitude: Double, longitude: Double, method: Pr
     val fajrH = hourAngle(-method.fajrAngle)
     val sunriseH = hourAngle(-0.833)
     val sunsetH = hourAngle(-0.833)
+    val maghribH = hourAngle(-4.5)
     val ishaH = hourAngle(-method.ishaAngle)
     val asrFactor = if (hanafi) 2.0 else 1.0
     val asrAltitude = Math.toDegrees(kotlin.math.atan(1.0 / (asrFactor + kotlin.math.tan(kotlin.math.abs(lat - decl)))))
     val asrH = hourAngle(asrAltitude)
-    val maghrib = noon + sunsetH
+    val maghrib = noon + maghribH
     return listOf("اذان صبح" to prayerClockTime(noon - fajrH), "طلوع آفتاب" to prayerClockTime(noon - sunriseH), "اذان ظهر" to prayerClockTime(noon), "عصر" to prayerClockTime(noon + asrH), "غروب آفتاب" to prayerClockTime(maghrib), "اذان مغرب" to prayerClockTime(maghrib), "اذان عشا" to prayerClockTime(noon + ishaH))
 }
 @Composable
