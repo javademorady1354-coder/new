@@ -9,6 +9,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.provider.Settings
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
@@ -121,7 +122,19 @@ private fun scheduleAdhanForDate(context: Context, prefs: SharedPreferences, dat
         val parts = time.split(":")
         val at = (cal.clone() as Calendar).apply { set(Calendar.HOUR_OF_DAY, parts[0].toInt()); set(Calendar.MINUTE, parts[1].toInt()); set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0) }
         val requestCode = adhanRequestCode(day, index)
-        if (at.timeInMillis > System.currentTimeMillis()) alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.timeInMillis, adhanPendingIntent(context, requestCode, title))
+        if (at.timeInMillis > System.currentTimeMillis()) {
+            val pendingIntent = adhanPendingIntent(context, requestCode, title)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && alarmManager.canScheduleExactAlarms()) {
+                try {
+                    alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.timeInMillis, pendingIntent)
+                } catch (_: SecurityException) {
+                    alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.timeInMillis, pendingIntent)
+                }
+            } else {
+                // Graceful fallback when exact-alarm special access is unavailable.
+                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.timeInMillis, pendingIntent)
+            }
+        }
     }
 }
 private fun scheduleAdhan(context: Context, prefs: SharedPreferences) {
@@ -315,7 +328,29 @@ fun PrayerCitySettingsScreen(prefs: SharedPreferences) {
                     })
                 }
                 if (permissionDenied) Text("مجوز اعلان داده نشد؛ از تنظیمات برنامه، اعلان‌ها را فعال کنید.", color = Color(0xFFB3261E), fontSize = 12.sp)
-                Text("این قابلیت اعلان متنی است و صدای اذان پخش نمی‌کند. برای دقت بیشتر، محدودیت‌های صرفه‌جویی باتری و اعلان‌های گوشی را بررسی کنید.", color = Color(0xFF765B32), fontSize = 11.sp, lineHeight = 17.sp)
+                val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+                val exactAlarmAllowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !exactAlarmAllowed) {
+                    Text("برای زمان‌بندی دقیق‌تر، دسترسی «هشدارها و یادآورهای دقیق» را در تنظیمات ویژه برنامه فعال کنید.", color = Color(0xFF9A5A00), fontSize = 12.sp, lineHeight = 18.sp)
+                    OutlinedButton(onClick = {
+                        try {
+                            context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                                data = android.net.Uri.parse("package:${context.packageName}")
+                            })
+                        } catch (_: Exception) {
+                            context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                                data = android.net.Uri.parse("package:${context.packageName}")
+                            })
+                        }
+                    }, modifier = Modifier.fillMaxWidth()) { Text("بازکردن تنظیمات هشدار دقیق") }
+                }
+                OutlinedButton(onClick = {
+                    if (adhanEnabled) {
+                        scheduleAdhan(context, prefs)
+                        android.widget.Toast.makeText(context, if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) "یادآوری‌ها با زمان‌بندی تقریبی ثبت شدند؛ دسترسی هشدار دقیق فعال نیست." else "زمان‌های یادآوری دوباره برنامه‌ریزی شدند.", android.widget.Toast.LENGTH_LONG).show()
+                    }
+                }, enabled = adhanEnabled, modifier = Modifier.fillMaxWidth()) { Text("برنامه‌ریزی دوباره یادآوری‌ها") }
+                Text(if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !exactAlarmAllowed) "بدون این دسترسی، اندروید ممکن است اعلان‌ها را با تأخیر ارسال کند. این قابلیت فعلاً اعلان متنی است و صدای اذان پخش نمی‌کند." else "این قابلیت فعلاً اعلان متنی است و صدای اذان پخش نمی‌کند. برای پایداری بیشتر، محدودیت‌های صرفه‌جویی باتری و اعلان‌های گوشی را نیز بررسی کنید.", color = Color(0xFF765B32), fontSize = 11.sp, lineHeight = 17.sp)
             }
         }
         OutlinedButton(
