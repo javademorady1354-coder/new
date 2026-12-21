@@ -104,7 +104,7 @@ class MainActivity : ComponentActivity() {
                                     "tools" -> TimeToolsScreen()
                                     "contribution" -> ContributionScreen()
                                     "calendar" -> TripleCalendarScreen()
-                                    "hadith" -> DailyWisdomScreen()
+                                    "wisdom" -> DailyWisdomScreen()
                                     "journal" -> JournalScreen(prefs)
                                     "week" -> ExpandedWeekScreen(
                                         checked = week, notes = weekNotes,
@@ -182,7 +182,7 @@ private fun HomeScreen(missionDone: Boolean, progress: Int, onOpen: (String) -> 
         Text("دنیای سه کلید", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             FeatureCard("📖", "حدیث و حکمت", "متن و ترجمه", SoftBlue, Modifier.weight(1f)) { onOpen("hadith") }
-            FeatureCard("📚", "شرح مفصل", "بررسی عمیق سه خصلت", SoftTeal, Modifier.weight(1f)) { onOpen("detail") }
+            FeatureCard("📚", "توضیح حدیث", "شرح و بررسی سه خصلت", SoftTeal, Modifier.weight(1f)) { onOpen("detail") }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             FeatureCard("🎮", "بازی و آزمون", "یادگیری با تعامل", SoftCoral, Modifier.weight(1f)) { onOpen("quiz") }
@@ -199,7 +199,7 @@ private fun HomeScreen(missionDone: Boolean, progress: Int, onOpen: (String) -> 
         FeatureCard("⚙️", "تنظیمات شهر و اذان", "انتخاب شهر برای اوقات شرعی", SoftPurple, Modifier.fillMaxWidth()) { onOpen("settings") }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             FeatureCard("📅", "تقویم سه‌گانه", "شمسی، میلادی و قمری", SoftAmber, Modifier.weight(1f)) { onOpen("calendar") }
-            FeatureCard("📜", "حکمت روز", "حدیث و منبع", SoftTeal, Modifier.weight(1f)) { onOpen("hadith") }
+            FeatureCard("📜", "حکمت روز", "حدیث و منبع", SoftTeal, Modifier.weight(1f)) { onOpen("wisdom") }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             FeatureCard("⏱️", "کرنومتر و تایمر", "ابزار مدیریت زمان", SoftBlue, Modifier.weight(1f)) { onOpen("tools") }
