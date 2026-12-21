@@ -332,6 +332,26 @@ private fun eDate(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(D
 private fun eLoadDone(prefs: android.content.SharedPreferences, date: String) = (0..6).map { prefs.getBoolean("challenge_\${date}_done_\${it}", false) }
 private fun eLoadNotes(prefs: android.content.SharedPreferences, date: String) = (0..6).map { prefs.getString("challenge_\${date}_note_\${it}", "") ?: "" }
 
+private data class ChallengeNote(val id: String, val text: String, val locked: Boolean)
+
+private fun eJalaliDisplay(dateKey: String): String {
+    return try {
+        val p = dateKey.split("-")
+        val gy = p[0].toInt(); val gm = p[1].toInt(); val gd = p[2].toInt()
+        val gdm = intArrayOf(0,31,59,90,120,151,181,212,243,273,304,334)
+        val gy2 = if (gm > 2) gy + 1 else gy
+        var days = 355666 + 365 * gy + (gy2 + 3) / 4 - (gy2 + 99) / 100 + (gy2 + 399) / 400 + gd + gdm[gm - 1]
+        var jy = -1595 + 33 * (days / 12053)
+        days %= 12053
+        jy += 4 * (days / 1461); days %= 1461
+        if (days > 365) { jy += (days - 1) / 365; days = (days - 1) % 365 }
+        val jm = if (days < 186) 1 + days / 31 else 7 + (days - 186) / 30
+        val jd = if (days < 186) 1 + days % 31 else 1 + (days - 186) % 30
+        val months = listOf("", "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند")
+        "$jd ${months[jm]} $jy"
+    } catch (_: Exception) { dateKey }
+}
+
 @Composable
 fun ExpandedWeekScreen(checked: List<Boolean>, notes: List<String>, onToggle: (Int, Boolean) -> Unit, onNote: (Int, String) -> Unit, onSave: (Int) -> Unit) {
     val context = LocalContext.current
@@ -341,40 +361,70 @@ fun ExpandedWeekScreen(checked: List<Boolean>, notes: List<String>, onToggle: (I
     var flags by remember { mutableStateOf(eLoadDone(prefs, today)) }
     var entries by remember { mutableStateOf(eLoadNotes(prefs, today)) }
     var savedDates by remember { mutableStateOf(prefs.all.keys.filter { it.startsWith("challenge_date_") }.map { it.removePrefix("challenge_date_") }.sortedDescending()) }
+    var noteRefresh by remember { mutableIntStateOf(0) }
+    var extraDrafts by remember(selectedDate) { mutableStateOf(List(7) { "" }) }
     val titles = listOf("شناخت توفیق الهی", "تمرین شکرگزاری", "تلاش همراه با توکل", "شناخت توانایی‌ها", "محاسبه نفس مهربانانه", "شنیدن نصیحت خیرخواهانه", "مرور سه کلید")
     val details = listOf("برای یک کار خوب دعا کن و یک قدم عملی بردار.", "سه نعمت یا فرصت امروز را به یاد بیاور.", "یک هدف را به قدم‌های کوچک تقسیم کن.", "یکی از توانایی‌هایت را برای کار خیر به کار ببر.", "رفتار امروزت را بدون تحقیر خود مرور کن و راه جبران را بیاب.", "به یک راهنمایی گوش بده و درستی آن را بسنج.", "سه خصلت حدیث را مرور و یک عادت خوب انتخاب کن.")
     Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
-        ETitle("چالش هفت‌روزه", "هر دوره با تاریخ جداگانه ذخیره می‌شود؛ روزهای گذشته را هم می‌توانی مرور کنی.")
-        ECard("تاریخ دوره انتخاب‌شده", selectedDate, EBlue)
-        Text("پیشرفت این دوره: \${flags.count { it }} از ۷ روز", color = EPurple, fontWeight = FontWeight.Bold)
+        ETitle("چالش هفت‌روزه", "یادداشت‌های هر روز جداگانه ذخیره می‌شوند؛ می‌توانی آن‌ها را قفل کنی یا حذف کنی.")
+        ECard("تاریخ دوره انتخاب‌شده", eJalaliDisplay(selectedDate), EBlue)
+        Text("پیشرفت این دوره: ${flags.count { it }} از ۷ روز", color = EPurple, fontWeight = FontWeight.Bold)
         LinearProgressIndicator(progress = { flags.count { it } / 7f }, modifier = Modifier.fillMaxWidth().height(8.dp), color = ETeal)
         if (savedDates.isNotEmpty()) {
             Text("دوره‌های ذخیره‌شده:", color = EInk, fontWeight = FontWeight.Bold)
             savedDates.forEach { date ->
-                OutlinedButton(onClick = { selectedDate = date; flags = eLoadDone(prefs, date); entries = eLoadNotes(prefs, date) }, modifier = Modifier.fillMaxWidth()) {
-                    Text(if (date == selectedDate) "● $date (انتخاب‌شده)" else date)
+                OutlinedButton(onClick = { selectedDate = date; flags = eLoadDone(prefs, date); entries = eLoadNotes(prefs, date); extraDrafts = List(7) { "" } }, modifier = Modifier.fillMaxWidth()) {
+                    Text(if (date == selectedDate) "● ${eJalaliDisplay(date)} (انتخاب‌شده)" else eJalaliDisplay(date))
                 }
             }
         }
-        if (selectedDate != today) Button(onClick = { selectedDate = today; flags = eLoadDone(prefs, today); entries = eLoadNotes(prefs, today) }, modifier = Modifier.fillMaxWidth()) { Text("بازگشت به دوره امروز") }
+        if (selectedDate != today) Button(onClick = { selectedDate = today; flags = eLoadDone(prefs, today); entries = eLoadNotes(prefs, today); extraDrafts = List(7) { "" } }, modifier = Modifier.fillMaxWidth()) { Text("بازگشت به دوره امروز") }
         titles.forEachIndexed { i, title ->
+            val extraPrefix = "challenge_note:$selectedDate:$i:"
+            val extraNotes = remember(selectedDate, noteRefresh, i) {
+                prefs.all.keys.filter { it.startsWith(extraPrefix) && it.endsWith(":text") }.mapNotNull { key ->
+                    val id = key.removePrefix(extraPrefix).removeSuffix(":text")
+                    val value = prefs.getString(key, null) ?: return@mapNotNull null
+                    ChallengeNote(id, value, prefs.getBoolean("$extraPrefix$id:locked", false))
+                }.sortedBy { it.id }
+            }
             Card(colors = CardDefaults.cardColors(containerColor = if (flags[i]) EGreen else Color.White), shape = RoundedCornerShape(15.dp)) {
                 Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(flags[i], onCheckedChange = { value -> flags = flags.toMutableList().also { it[i] = value }; prefs.edit().putBoolean("challenge_\${selectedDate}_done_\${i}", value).apply() })
+                        Checkbox(flags[i], onCheckedChange = { value -> flags = flags.toMutableList().also { it[i] = value }; prefs.edit().putBoolean("challenge_${selectedDate}_done_$i", value).apply() })
                         Column(Modifier.weight(1f)) {
-                            Text("روز \${i + 1}: $title", color = EInk, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text("روز ${i + 1}: $title", color = EInk, fontWeight = FontWeight.Bold, fontSize = 13.sp)
                             Text(details[i], color = Color(0xFF77718D), fontSize = 11.sp, lineHeight = 18.sp)
                         }
                     }
-                    OutlinedTextField(value = entries[i], onValueChange = { value -> entries = entries.toMutableList().also { it[i] = value } }, modifier = Modifier.fillMaxWidth().height(100.dp), label = { Text("یادداشت روز \${i + 1}") }, placeholder = { Text("تجربه، آموخته یا تصمیم امروزت را بنویس...") })
+                    OutlinedTextField(value = entries[i], onValueChange = { value -> entries = entries.toMutableList().also { it[i] = value } }, modifier = Modifier.fillMaxWidth().height(100.dp), label = { Text("یادداشت اصلی روز ${i + 1}") }, placeholder = { Text("تجربه، آموخته یا تصمیم امروزت را بنویس...") })
                     Button(onClick = {
-                        prefs.edit().putString("challenge_\${selectedDate}_note_\${i}", entries[i])
-                            .putBoolean("challenge_\${selectedDate}_done_\${i}", flags[i])
-                            .putBoolean("challenge_date_\${selectedDate}", true).apply()
+                        prefs.edit().putString("challenge_${selectedDate}_note_$i", entries[i])
+                            .putBoolean("challenge_${selectedDate}_done_$i", flags[i])
+                            .putBoolean("challenge_date_$selectedDate", true).apply()
                         savedDates = (savedDates + selectedDate).distinct().sortedDescending()
                         onSave(i)
-                    }, modifier = Modifier.fillMaxWidth()) { Text("ذخیره روز \${i + 1} با تاریخ $selectedDate") }
+                    }, modifier = Modifier.fillMaxWidth()) { Text("ذخیره روز ${i + 1}") }
+                    if (extraNotes.isNotEmpty()) Text("یادداشت‌های اضافه (${extraNotes.size})", color = EInk, fontWeight = FontWeight.Bold)
+                    extraNotes.forEach { entry ->
+                        Card(colors = CardDefaults.cardColors(containerColor = if (entry.locked) EAmber else EBlue), shape = RoundedCornerShape(10.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(9.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(entry.text, color = EInk, fontSize = 12.sp, lineHeight = 20.sp)
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    OutlinedButton(onClick = { prefs.edit().putBoolean("$extraPrefix${entry.id}:locked", !entry.locked).apply(); noteRefresh++ }, modifier = Modifier.weight(1f)) { Text(if (entry.locked) "بازکردن قفل" else "قفل یادداشت") }
+                                    OutlinedButton(onClick = { if (!entry.locked) { prefs.edit().remove("$extraPrefix${entry.id}:text").remove("$extraPrefix${entry.id}:locked").apply(); noteRefresh++ } }, enabled = !entry.locked, modifier = Modifier.weight(1f)) { Text("حذف") }
+                                }
+                            }
+                        }
+                    }
+                    OutlinedTextField(value = extraDrafts[i], onValueChange = { value -> extraDrafts = extraDrafts.toMutableList().also { it[i] = value } }, modifier = Modifier.fillMaxWidth(), label = { Text("یادداشت دیگر برای روز ${i + 1}") })
+                    OutlinedButton(onClick = {
+                        val id = System.currentTimeMillis().toString()
+                        prefs.edit().putString("$extraPrefix$id:text", extraDrafts[i].trim()).putBoolean("$extraPrefix$id:locked", false).putBoolean("challenge_date_$selectedDate", true).apply()
+                        extraDrafts = extraDrafts.toMutableList().also { it[i] = "" }
+                        savedDates = (savedDates + selectedDate).distinct().sortedDescending()
+                        noteRefresh++
+                    }, enabled = extraDrafts[i].isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("ذخیره یادداشت جداگانه") }
                 }
             }
         }
