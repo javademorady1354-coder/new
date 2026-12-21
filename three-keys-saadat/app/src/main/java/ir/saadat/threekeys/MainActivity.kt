@@ -224,8 +224,8 @@ private fun HomeScreen(missionDone: Boolean, progress: Int, onOpen: (String) -> 
                 Text("یادگیری مهارت‌های مطالعه، افزایش تمرکز، تقویت حافظه و درک بهتر مطالب", color = Ink, fontSize = 14.sp, lineHeight = 24.sp)
                 Divider(color = SoftPurple)
                 Text("☎ تماس: ۰۹۳۵۴۱۷۴۹۳۷", color = Purple, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
-                Text("پیام‌رسان بله: @Yafatematozzahraeshfaeelana", color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable { contextStartMessenger("https://ble.ir/Yafatematozzahraeshfaeelana") })
-                Text("پیام‌رسان ایتا: @Yafatematozzahraeshfaeelana", color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable { contextStartMessenger("https://eitaa.com/Yafatematozzahraeshfaeelana") })
+                Text("پیام‌رسان بله: @Yafatematozzahraeshfaeelana", color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable { MessengerLinkLauncher.open("https://ble.ir/Yafatematozzahraeshfaeelana") })
+                Text("پیام‌رسان ایتا: @Yafatematozzahraeshfaeelana", color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable { MessengerLinkLauncher.open("https://eitaa.com/Yafatematozzahraeshfaeelana") })
             }
         }
         Text("«مؤمن به سه خصلت نیاز دارد...»", color = Purple, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
