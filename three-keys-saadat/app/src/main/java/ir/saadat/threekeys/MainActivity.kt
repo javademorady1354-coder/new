@@ -99,6 +99,8 @@ class MainActivity : ComponentActivity() {
                                     )
                                     "focus" -> FocusGameScreen()
                                     "settings" -> PrayerCitySettingsScreen(prefs)
+                                    "tools" -> TimeToolsScreen()
+                                    "contribution" -> ContributionScreen()
                                     "journal" -> JournalScreen(prefs)
                                     "week" -> ExpandedWeekScreen(
                                         checked = week, notes = weekNotes,
@@ -191,6 +193,10 @@ private fun HomeScreen(missionDone: Boolean, progress: Int, onOpen: (String) -> 
             FeatureCard("☀️", "تمرین روزانه", "سه گام ساده", SoftBlue, Modifier.weight(1f)) { onOpen("practice") }
         }
         FeatureCard("⚙️", "تنظیمات شهر و اذان", "انتخاب شهر برای اوقات شرعی", SoftPurple, Modifier.fillMaxWidth()) { onOpen("settings") }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            FeatureCard("⏱️", "کرنومتر و تایمر", "ابزار مدیریت زمان", SoftBlue, Modifier.weight(1f)) { onOpen("tools") }
+            FeatureCard("🤝", "مشارکت مردمی", "حمایت از تولید محتوای فرهنگی", SoftTeal, Modifier.weight(1f)) { onOpen("contribution") }
+        }
         Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp), elevation = CardDefaults.cardElevation(defaultElevation = 3.dp)) {
             Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 Text("🌟 کلاس‌های تندخوانی و تقویت حافظه", color = Purple, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
@@ -357,6 +363,79 @@ private fun QuizScreen(onFocusGame: () -> Unit, onCorrect: () -> Unit) {
             Button(onClick = { if (i == qs.lastIndex) { i = 0; score = 0 } else i++; selected = -1; checked = false }, modifier = Modifier.fillMaxWidth()) { Text(if (i == qs.lastIndex) "شروع دور تازه" else "پرسش بعدی") }
         }
         OutlinedButton(onClick = onFocusGame, modifier = Modifier.fillMaxWidth()) { Text("🎯 بازی تمرکز دیداری") }
+    }
+}
+
+@Composable
+private fun TimeToolsScreen() {
+    var mode by remember { mutableStateOf("stopwatch") }
+    var running by remember { mutableStateOf(false) }
+    var elapsed by remember { mutableStateOf(0L) }
+    var timerMinutes by remember { mutableIntStateOf(5) }
+    var remaining by remember { mutableStateOf(300L) }
+    LaunchedEffect(running, mode) {
+        while (running) {
+            kotlinx.coroutines.delay(if (mode == "stopwatch") 100L else 1000L)
+            if (mode == "stopwatch") elapsed += 100L
+            else if (remaining > 1L) remaining -= 1L else { remaining = 0L; running = false }
+        }
+    }
+    fun clock(ms: Long): String {
+        val total = ms.coerceAtLeast(0L)
+        val hours = total / 3600000L
+        val minutes = (total / 60000L) % 60L
+        val seconds = (total / 1000L) % 60L
+        val tenths = (total / 100L) % 10L
+        return if (mode == "stopwatch") String.format(Locale.US, "%02d:%02d:%02d.%d", hours, minutes, seconds, tenths)
+        else String.format(Locale.US, "%02d:%02d:%02d", hours, minutes, seconds)
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        PageTitle("کرنومتر و تایمر", "برای مدیریت زمان مطالعه، تمرین و استراحت.")
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(selected = mode == "stopwatch", onClick = { running = false; mode = "stopwatch" }, label = { Text("کرنومتر") })
+            FilterChip(selected = mode == "timer", onClick = { running = false; mode = "timer"; remaining = timerMinutes * 60L }, label = { Text("تایمر") })
+        }
+        Card(colors = CardDefaults.cardColors(containerColor = SoftPurple), shape = RoundedCornerShape(20.dp)) {
+            Column(Modifier.fillMaxWidth().padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(if (mode == "stopwatch") "زمان سپری‌شده" else "زمان باقی‌مانده", color = Ink, fontWeight = FontWeight.Bold)
+                Text(clock(if (mode == "stopwatch") elapsed else remaining * 1000L), color = Purple, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
+                if (mode == "timer" && remaining == 0L) Text("زمان به پایان رسید.", color = Coral, fontWeight = FontWeight.Bold)
+            }
+        }
+        if (mode == "timer") {
+            Text("مدت تایمر", color = Ink, fontWeight = FontWeight.Bold)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(1, 5, 10, 15, 25).forEach { mins ->
+                    FilterChip(selected = timerMinutes == mins, onClick = { if (!running) { timerMinutes = mins; remaining = mins * 60L } }, label = { Text("$mins دقیقه") })
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = { if (!running) { if (mode == "timer" && remaining == 0L) remaining = timerMinutes * 60L; running = true } }, enabled = !running, modifier = Modifier.weight(1f)) { Text("شروع") }
+            OutlinedButton(onClick = { running = false }, enabled = running, modifier = Modifier.weight(1f)) { Text("توقف") }
+            OutlinedButton(onClick = { running = false; if (mode == "stopwatch") elapsed = 0L else remaining = timerMinutes * 60L }, modifier = Modifier.weight(1f)) { Text("بازنشانی") }
+        }
+    }
+}
+
+@Composable
+private fun ContributionScreen() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        PageTitle("مشارکت مردمی", "برای پشتیبانی از ادامه فعالیت‌ها و تولید برنامه‌های فرهنگی، در صورت تمایل می‌توانی از راه زیر مشارکت کنی.")
+        Card(colors = CardDefaults.cardColors(containerColor = SoftTeal), shape = RoundedCornerShape(18.dp)) {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("اطلاعات کارت", color = Ink, fontWeight = FontWeight.Bold)
+                Text("۶۲۱۹۸۶۱۸۳۱۷۱۲۲۱۰", color = Purple, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                Text("به نام: جواد مرادی", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+                Button(onClick = {
+                    val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                    clipboard.setPrimaryClip(android.content.ClipData.newPlainText("شماره کارت مشارکت", "6219861831712210"))
+                    android.widget.Toast.makeText(context, "شماره کارت کپی شد.", android.widget.Toast.LENGTH_SHORT).show()
+                }, modifier = Modifier.fillMaxWidth()) { Text("کپی شماره کارت") }
+            }
+        }
+        Text("مشارکت کاملاً اختیاری است. پیش از هر واریز، مشخصات گیرنده را در برنامه بانکی خود بررسی کن. این برنامه هیچ پرداختی را خودکار انجام نمی‌دهد.", color = Color(0xFF77718D), fontSize = 12.sp, lineHeight = 21.sp)
     }
 }
 
