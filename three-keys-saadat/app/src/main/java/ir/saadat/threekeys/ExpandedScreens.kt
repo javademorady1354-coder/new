@@ -186,7 +186,7 @@ fun ExpandedQuizHubScreen(onFocusGame: () -> Unit, onCorrect: () -> Unit) {
         Button(onClick = {
             val entered = answer.replace("،", " ").replace(",", " ").trim().split(Regex("\\s+")).filter { it.isNotBlank() }
             val count = entered.zip(words).count { it.first == it.second }
-            result = "از \${words.size} واژه، $count واژه در جای درست قرار گرفت. پاسخ: \${words.joinToString("، ")}"
+            result = "از ${words.size} واژه، $count واژه در جای درست قرار گرفت. پاسخ: ${words.joinToString("، ")}"
         }, modifier = Modifier.fillMaxWidth()) { Text("بررسی یادآوری") }
         if (result.isNotBlank()) ECard("نتیجه تمرین", result, EGreen)
         OutlinedButton(onClick = { level = (level + 1) % rounds.size; answer = ""; result = ""; reveal = true }, modifier = Modifier.fillMaxWidth()) { Text("مرحله بعد") }
