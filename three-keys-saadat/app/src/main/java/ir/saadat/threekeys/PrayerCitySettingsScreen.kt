@@ -171,6 +171,40 @@ class AdhanBootReceiver : BroadcastReceiver() {
     }
 }
 
+
+private data class AdhanVoice(val name: String, val sourceTitle: String, val url: String, val note: String)
+private val adhanVoices = listOf(
+    AdhanVoice("آقاتی", "صفحهٔ معرفی و دریافت صدای آقاتی", "https://www.kazemian.net/زیباترین-اذان/", "محمد آقاتی"),
+    AdhanVoice("مؤذن‌زاده اردبیلی", "صفحهٔ معرفی و دریافت اذان", "https://www.kazemian.net/زیباترین-اذان/", "رحیم مؤذن‌زاده اردبیلی"),
+    AdhanVoice("رضایی", "مجموعهٔ اذان‌ها در مؤسسهٔ سبطین", "https://www.faold.sibtayn.com/index.php?Itemid=2147&id=17412&option=com_content&view=article", "در فهرست منبع، حسن رضایی درج شده است."),
+    AdhanVoice("ابوزید", "مجموعهٔ گنجینهٔ اذان", "https://shahidasadii.blogfa.com/1392/09", "در فهرست منبع، ابوزید درج شده است.")
+)
+@Composable
+private fun AdhanVoiceDownloads() {
+    val context = LocalContext.current
+    Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFF1EDFF))) {
+        Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Text("دریافت صدای اذان", color = Color(0xFF443477), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+            Text("یکی از چهار مؤذن را انتخاب کنید. دکمهٔ دریافت، صفحهٔ منبع را باز می‌کند؛ امکان دریافت فایل به فعال‌بودن پیوند در سایت منبع بستگی دارد.", color = Color(0xFF5D5575), fontSize = 12.sp, lineHeight = 18.sp)
+            adhanVoices.forEach { voice ->
+                Card(colors = CardDefaults.cardColors(containerColor = Color.White)) {
+                    Row(Modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Column(Modifier.weight(1f)) {
+                            Text(voice.name, color = Color(0xFF292443), fontWeight = FontWeight.Bold)
+                            Text(voice.note, color = Color(0xFF6C6680), fontSize = 11.sp)
+                        }
+                        TextButton(onClick = {
+                            val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(voice.url))
+                            context.startActivity(intent)
+                        }) { Text("دریافت") }
+                    }
+                }
+            }
+            Text("توجه: فایل‌ها در برنامه جاسازی نشده‌اند و از سایت‌های منبع باز می‌شوند. پیش از استفاده یا بازنشر، شرایط مجوز و حقوق صاحب اثر را بررسی کنید.", color = Color(0xFF795548), fontSize = 11.sp, lineHeight = 17.sp)
+        }
+    }
+}
+
 @Composable
 fun PrayerCitySettingsScreen(prefs: SharedPreferences) {
     var selectedCity by remember { mutableStateOf(prefs.getString("prayer_city", "قم") ?: "قم") }
@@ -250,6 +284,7 @@ fun PrayerCitySettingsScreen(prefs: SharedPreferences) {
                 Text("این زمان‌ها برآورد نجومی‌اند و ممکن است با تقویم رسمی یا اعلام دفترهای محلی چند دقیقه اختلاف داشته باشند. برای برنامه عبادی، زمان اعلام‌شده مرجع محلی را ملاک قرار دهید.", color = Color(0xFF42665F), fontSize = 11.sp, lineHeight = 18.sp)
             }
         }
+        AdhanVoiceDownloads()
         Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF3E0))) {
             Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
