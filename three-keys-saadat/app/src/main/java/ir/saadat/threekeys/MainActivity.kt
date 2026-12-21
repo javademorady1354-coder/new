@@ -1,6 +1,7 @@
 package ir.saadat.threekeys
 
 import android.os.Bundle
+import android.content.SharedPreferences
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -43,9 +44,6 @@ class MainActivity : ComponentActivity() {
         val prefs = getSharedPreferences("saadat_local", MODE_PRIVATE)
         setContent {
             var page by remember { mutableStateOf("home") }
-            var noteDate by remember { mutableStateOf(currentDateKey()) }
-            var note by remember { mutableStateOf(prefs.getString("journal_${currentDateKey()}", "") ?: "") }
-            var savedNoteDates by remember { mutableStateOf(prefs.all.keys.filter { it.startsWith("journal_") }.map { it.removePrefix("journal_") }.sortedDescending()) }
             var weekNotes by remember { mutableStateOf((0..6).map { prefs.getString("week_note_$it", "") ?: "" }) }
             var missionDone by remember { mutableStateOf(prefs.getBoolean("mission_${currentDateKey()}", false)) }
             var tasks by remember { mutableStateOf((0..2).map { prefs.getBoolean("task_$it", false) }) }
@@ -101,12 +99,7 @@ class MainActivity : ComponentActivity() {
                                     )
                                     "focus" -> FocusGameScreen()
                                     "settings" -> PrayerCitySettingsScreen(prefs)
-                                    "journal" -> JournalScreen(
-                                        note = note, date = noteDate, dates = savedNoteDates,
-                                        onChange = { note = it },
-                                        onSelect = { d -> noteDate = d; note = prefs.getString("journal_$d", "") ?: "" },
-                                        onSave = { prefs.edit().putString("journal_$noteDate", note).apply(); savedNoteDates = (savedNoteDates + noteDate).distinct().sortedDescending() }
-                                    )
+                                    "journal" -> JournalScreen(prefs)
                                     "week" -> ExpandedWeekScreen(
                                         checked = week, notes = weekNotes,
                                         onToggle = { i, v -> week = week.toMutableList().also { it[i] = v }; prefs.edit().putBoolean("week_$i", v).apply() },
@@ -430,18 +423,122 @@ private fun FocusGameScreen() {
     }
 }
 
+private data class JournalEntry(val id: String, val text: String, val locked: Boolean)
+
 @Composable
-private fun JournalScreen(note: String, date: String, dates: List<String>, onChange: (String) -> Unit, onSelect: (String) -> Unit, onSave: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        PageTitle("دفتر رشد شخصی", "برای هر روز یادداشت جداگانه ذخیره کن و بعداً به آن برگرد.")
-        InfoCard("سه پرسش برای امروز", "۱. امروز چه کار خوبی انجام دادم؟\n۲. چه چیزی یاد گرفتم؟\n۳. فردا چه رفتاری را بهتر می‌کنم؟", SoftTeal, "✍️")
-        Text("تاریخ یادداشت: $date", color = Purple, fontWeight = FontWeight.Bold)
-        OutlinedTextField(value = note, onValueChange = onChange, modifier = Modifier.fillMaxWidth().height(210.dp), label = { Text("یادداشت‌های این روز") }, placeholder = { Text("اینجا بنویس...") }, shape = RoundedCornerShape(16.dp))
-        Button(onClick = onSave, modifier = Modifier.fillMaxWidth()) { Text("ذخیره یادداشت این روز") }
-        Text("یادداشت‌های ذخیره‌شده:", color = Ink, fontWeight = FontWeight.Bold)
-        if (dates.isEmpty()) Text("هنوز یادداشتی ذخیره نشده است.", color = Color.Gray)
-        dates.forEach { d -> OutlinedButton(onClick = { onSelect(d) }, modifier = Modifier.fillMaxWidth()) { Text(if (d == date) "● $d (انتخاب‌شده)" else "○ $d") } }
+private fun JournalScreen(prefs: SharedPreferences) {
+    var selectedDate by remember { mutableStateOf(currentDateKey()) }
+    var draft by remember { mutableStateOf("") }
+    var refresh by remember { mutableIntStateOf(0) }
+    val datePrefix = "journal_entry:$selectedDate:"
+    val savedDates = remember(refresh) {
+        (prefs.all.keys.filter { it.startsWith("journal_entry:") }.mapNotNull { key ->
+            key.removePrefix("journal_entry:").substringBefore(":").takeIf { it.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) }
+        } + prefs.all.keys.filter { it.startsWith("journal_") && !it.startsWith("journal_entry:") }
+            .map { it.removePrefix("journal_") }.filter { it.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) })
+            .distinct().sortedDescending()
     }
+    val entries = remember(selectedDate, refresh) {
+        val found = prefs.all.keys.filter { it.startsWith(datePrefix) && it.endsWith(":text") }
+            .mapNotNull { key ->
+                val id = key.removePrefix(datePrefix).removeSuffix(":text")
+                val value = prefs.getString(key, null) ?: return@mapNotNull null
+                JournalEntry(id, value, prefs.getBoolean("$datePrefix$id:locked", false))
+            }.sortedBy { it.id }
+        val legacy = prefs.getString("journal_$selectedDate", null)
+        if (!legacy.isNullOrBlank()) listOf(JournalEntry("legacy", legacy, false)) + found else found
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        PageTitle("دفتر رشد شخصی", "هر روز می‌توانی چند یادداشت مستقل بنویسی؛ یادداشت‌های قفل‌شده در برابر حذف اتفاقی محافظت می‌شوند.")
+        InfoCard("سه پرسش برای امروز", "۱. امروز چه کار خوبی انجام دادم؟\\n۲. چه چیزی یاد گرفتم؟\\n۳. فردا چه رفتاری را بهتر می‌کنم؟", SoftTeal, "✍️")
+        Text("تاریخ انتخاب‌شده: ${toJalaliDisplay(selectedDate)}", color = Purple, fontWeight = FontWeight.Bold)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = { selectedDate = currentDateKey(); draft = "" }, modifier = Modifier.weight(1f)) { Text("رفتن به امروز") }
+            OutlinedButton(onClick = { draft = "" }, modifier = Modifier.weight(1f)) { Text("یادداشت تازه") }
+        }
+        OutlinedTextField(
+            value = draft, onValueChange = { draft = it },
+            modifier = Modifier.fillMaxWidth().height(150.dp),
+            label = { Text("متن یادداشت تازه") },
+            placeholder = { Text("یک فکر، تجربه یا تصمیم را بنویس...") },
+            shape = RoundedCornerShape(16.dp)
+        )
+        Button(
+            onClick = {
+                if (draft.isNotBlank()) {
+                    val id = System.currentTimeMillis().toString()
+                    prefs.edit().putString("$datePrefix$id:text", draft.trim()).putBoolean("$datePrefix$id:locked", false).apply()
+                    draft = ""
+                    refresh++
+                }
+            },
+            enabled = draft.isNotBlank(),
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("ذخیره یادداشت جدید") }
+        Text("یادداشت‌های این روز: ${entries.size}", color = Ink, fontWeight = FontWeight.Bold)
+        if (entries.isEmpty()) Text("برای این روز هنوز یادداشتی ثبت نشده است.", color = Color.Gray)
+        entries.forEach { entry ->
+            Card(colors = CardDefaults.cardColors(containerColor = if (entry.locked) SoftAmber else Color.White), shape = RoundedCornerShape(15.dp)) {
+                Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(entry.text, color = Ink, fontSize = 14.sp, lineHeight = 23.sp)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(
+                            onClick = {
+                                if (entry.id == "legacy") {
+                                    prefs.edit().putString("journal_$selectedDate", entry.text).remove("journal_$selectedDate").apply()
+                                    val id = System.currentTimeMillis().toString()
+                                    prefs.edit().putString("$datePrefix$id:text", entry.text).putBoolean("$datePrefix$id:locked", false).apply()
+                                } else {
+                                    prefs.edit().putBoolean("$datePrefix${entry.id}:locked", !entry.locked).apply()
+                                }
+                                refresh++
+                            },
+                            modifier = Modifier.weight(1f)
+                        ) { Text(if (entry.locked) "🔓 بازکردن قفل" else "🔒 قفل یادداشت") }
+                        OutlinedButton(
+                            onClick = {
+                                if (!entry.locked) {
+                                    if (entry.id == "legacy") prefs.edit().remove("journal_$selectedDate").apply()
+                                    else prefs.edit().remove("$datePrefix${entry.id}:text").remove("$datePrefix${entry.id}:locked").apply()
+                                    refresh++
+                                }
+                            },
+                            enabled = !entry.locked,
+                            modifier = Modifier.weight(1f)
+                        ) { Text("حذف یادداشت") }
+                    }
+                }
+            }
+        }
+        Text("روزهای دارای یادداشت:", color = Ink, fontWeight = FontWeight.Bold)
+        if (savedDates.isEmpty()) Text("هنوز روز دیگری ثبت نشده است.", color = Color.Gray)
+        savedDates.forEach { day ->
+            OutlinedButton(onClick = { selectedDate = day; draft = "" }, modifier = Modifier.fillMaxWidth()) {
+                Text(if (day == selectedDate) "● ${toJalaliDisplay(day)} (انتخاب‌شده)" else "○ ${toJalaliDisplay(day)}")
+            }
+        }
+    }
+}
+
+private fun toJalaliDisplay(dateKey: String): String {
+    return try {
+        val parts = dateKey.split("-")
+        val gy = parts[0].toInt()
+        val gm = parts[1].toInt()
+        val gd = parts[2].toInt()
+        val gdm = intArrayOf(0,31,59,90,120,151,181,212,243,273,304,334)
+        val gy2 = if (gm > 2) gy + 1 else gy
+        var days = 355666 + 365 * gy + (gy2 + 3) / 4 - (gy2 + 99) / 100 + (gy2 + 399) / 400 + gd + gdm[gm - 1]
+        var jy = -1595 + 33 * (days / 12053)
+        days %= 12053
+        jy += 4 * (days / 1461)
+        days %= 1461
+        if (days > 365) { jy += (days - 1) / 365; days = (days - 1) % 365 }
+        val jm = if (days < 186) 1 + days / 31 else 7 + (days - 186) / 30
+        val jd = if (days < 186) 1 + days % 31 else 1 + (days - 186) % 30
+        val months = listOf("", "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند")
+        "$jd ${months[jm]} $jy"
+    } catch (_: Exception) { dateKey }
 }
 
 @Composable
