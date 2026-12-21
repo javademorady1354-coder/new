@@ -126,6 +126,8 @@ private fun scheduleAdhanForDate(context: Context, prefs: SharedPreferences, dat
 }
 private fun scheduleAdhan(context: Context, prefs: SharedPreferences) {
     ensureAdhanChannel(context)
+    // Remove stale alarms first so changing city or calculation method cannot leave old prayer times queued.
+    cancelAdhan(context)
     val now = Calendar.getInstance(TimeZone.getTimeZone("Asia/Tehran"))
     scheduleAdhanForDate(context, prefs, now.timeInMillis)
     val tomorrow = (now.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, 1) }
@@ -327,7 +329,7 @@ fun PrayerCitySettingsScreen(prefs: SharedPreferences) {
             modifier = Modifier.fillMaxWidth()
         ) { Text("بازگرداندن شهر پیش‌فرض قم") }
         Text(
-            "یادآوری: اعلان خودکار اذان هنوز فعال نشده است. زمان‌های بالا محاسباتی‌اند و جایگزین تقویم رسمی نیستند.",
+            "برای دریافت یادآوری، کلید «یادآوری زمان نماز» را روشن و مجوز اعلان‌های برنامه را فعال کنید. اعلان‌ها متنی‌اند و ممکن است به‌دلیل محدودیت باتری یا تنظیمات گوشی با تأخیر برسند. زمان‌های بالا محاسباتی‌اند و جایگزین تقویم رسمی نیستند.",
             color = Color(0xFF77718D), fontSize = 12.sp, lineHeight = 20.sp
         )
     }
