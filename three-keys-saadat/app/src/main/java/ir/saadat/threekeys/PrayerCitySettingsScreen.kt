@@ -371,7 +371,7 @@ fun PrayerCitySettingsScreen(prefs: SharedPreferences) {
     }
     val city = prayerCities.firstOrNull { it.name == selectedCity } ?: prayerCities.first()
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+        Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Text("تنظیمات شهر و اوقات شرعی", color = Color(0xFF6957D8), fontSize = 22.sp, fontWeight = FontWeight.ExtraBold)
