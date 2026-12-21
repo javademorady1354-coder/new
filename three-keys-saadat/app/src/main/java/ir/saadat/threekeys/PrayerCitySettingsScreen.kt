@@ -172,12 +172,12 @@ class AdhanBootReceiver : BroadcastReceiver() {
 }
 
 
-private data class AdhanVoice(val name: String, val sourceTitle: String, val url: String, val note: String)
+private data class AdhanVoice(val name: String, val sourceUrl: String, val note: String, val directAudioUrl: String? = null, val fileName: String? = null)
 private val adhanVoices = listOf(
-    AdhanVoice("آقاتی", "صفحهٔ معرفی و دریافت صدای آقاتی", "https://www.kazemian.net/زیباترین-اذان/", "محمد آقاتی"),
-    AdhanVoice("مؤذن‌زاده اردبیلی", "صفحهٔ معرفی و دریافت اذان", "https://www.kazemian.net/زیباترین-اذان/", "رحیم مؤذن‌زاده اردبیلی"),
-    AdhanVoice("رضایی", "مجموعهٔ اذان‌ها در مؤسسهٔ سبطین", "https://www.faold.sibtayn.com/index.php?Itemid=2147&id=17412&option=com_content&view=article", "در فهرست منبع، حسن رضایی درج شده است."),
-    AdhanVoice("ابوزید", "مجموعهٔ گنجینهٔ اذان", "https://shahidasadii.blogfa.com/1392/09", "در فهرست منبع، ابوزید درج شده است.")
+    AdhanVoice("آقاتی", "https://www.kazemian.net/زیباترین-اذان/", "محمد آقاتی", "https://www.kazemian.net/wp-content/uploads/2020/09/Azan.aghati_YasDL.com_.mp3", "azan_aghati.mp3"),
+    AdhanVoice("مؤذن‌زاده اردبیلی", "https://www.kazemian.net/زیباترین-اذان/", "رحیم مؤذن‌زاده اردبیلی", "https://www.kazemian.net/wp-content/uploads/۲۰۲۰/۰۹/موذنزاده.mp3", "azan_moazenzadeh_ardabili.mp3"),
+    AdhanVoice("رضایی", "https://www.faold.sibtayn.com/index.php?Itemid=2147&id=17412&option=com_content&view=article", "در فهرست مؤسسهٔ سبطین، نام حسن رضایی ثبت شده است."),
+    AdhanVoice("ابوزید", "https://tavashih-abadan.blogfa.com/category/11", "در گنجینهٔ اذان، نام ابوزید درج شده است.")
 )
 @Composable
 private fun AdhanVoiceDownloads() {
@@ -185,7 +185,7 @@ private fun AdhanVoiceDownloads() {
     Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFF1EDFF))) {
         Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             Text("دریافت صدای اذان", color = Color(0xFF443477), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-            Text("یکی از چهار مؤذن را انتخاب کنید. دکمهٔ دریافت، صفحهٔ منبع را باز می‌کند؛ امکان دریافت فایل به فعال‌بودن پیوند در سایت منبع بستگی دارد.", color = Color(0xFF5D5575), fontSize = 12.sp, lineHeight = 18.sp)
+            Text("برای آقاتی و مؤذن‌زاده، پیوند مستقیم فایل صوتی پیدا شده و دانلود با مدیریت دانلود اندروید انجام می‌شود. برای دو گزینهٔ دیگر، صفحهٔ منبع باز می‌شود؛ چون نشانی مستقیم فایل هنوز تأیید نشده است.", color = Color(0xFF5D5575), fontSize = 12.sp, lineHeight = 18.sp)
             adhanVoices.forEach { voice ->
                 Card(colors = CardDefaults.cardColors(containerColor = Color.White)) {
                     Row(Modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -194,17 +194,33 @@ private fun AdhanVoiceDownloads() {
                             Text(voice.note, color = Color(0xFF6C6680), fontSize = 11.sp)
                         }
                         TextButton(onClick = {
-                            val intent = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(voice.url))
-                            context.startActivity(intent)
-                        }) { Text("دریافت") }
+                            if (voice.directAudioUrl != null && voice.fileName != null) {
+                                try {
+                                    val request = android.app.DownloadManager.Request(android.net.Uri.parse(voice.directAudioUrl))
+                                        .setTitle("اذان ${voice.name}")
+                                        .setDescription("دریافت فایل صوتی اذان")
+                                        .setMimeType("audio/mpeg")
+                                        .setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                                        .setAllowedOverMetered(true)
+                                        .setAllowedOverRoaming(false)
+                                    val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as android.app.DownloadManager
+                                    manager.enqueue(request)
+                                    android.widget.Toast.makeText(context, "دانلود به صف دریافت‌ها اضافه شد.", android.widget.Toast.LENGTH_LONG).show()
+                                } catch (_: Exception) {
+                                    android.widget.Toast.makeText(context, "شروع دانلود ممکن نشد؛ صفحهٔ منبع باز می‌شود.", android.widget.Toast.LENGTH_LONG).show()
+                                    context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(voice.sourceUrl)))
+                                }
+                            } else {
+                                context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(voice.sourceUrl)))
+                            }
+                        }) { Text(if (voice.directAudioUrl != null) "دانلود فایل" else "بازکردن منبع") }
                     }
                 }
             }
-            Text("توجه: فایل‌ها در برنامه جاسازی نشده‌اند و از سایت‌های منبع باز می‌شوند. پیش از استفاده یا بازنشر، شرایط مجوز و حقوق صاحب اثر را بررسی کنید.", color = Color(0xFF795548), fontSize = 11.sp, lineHeight = 17.sp)
+            Text("توجه: فایل‌ها در برنامه جاسازی نشده‌اند. دانلود با سرویس اندروید انجام می‌شود. پیش از استفاده یا بازنشر، شرایط مجوز و حقوق صاحب اثر را بررسی کنید.", color = Color(0xFF795548), fontSize = 11.sp, lineHeight = 17.sp)
         }
     }
 }
-
 @Composable
 fun PrayerCitySettingsScreen(prefs: SharedPreferences) {
     var selectedCity by remember { mutableStateOf(prefs.getString("prayer_city", "قم") ?: "قم") }
