@@ -176,8 +176,6 @@ private data class AdhanVoice(val name: String, val sourceUrl: String, val note:
 private val adhanVoices = listOf(
     AdhanVoice("آقاتی", "https://www.kazemian.net/زیباترین-اذان/", "محمد آقاتی", "https://www.kazemian.net/wp-content/uploads/2020/09/Azan.aghati_YasDL.com_.mp3", "azan_aghati.mp3"),
     AdhanVoice("مؤذن‌زاده اردبیلی", "https://www.kazemian.net/زیباترین-اذان/", "رحیم مؤذن‌زاده اردبیلی", "https://www.kazemian.net/wp-content/uploads/۲۰۲۰/۰۹/موذنزاده.mp3", "azan_moazenzadeh_ardabili.mp3"),
-    AdhanVoice("رضایی", "https://www.faold.sibtayn.com/index.php?Itemid=2147&id=17412&option=com_content&view=article", "در فهرست مؤسسهٔ سبطین، نام حسن رضایی ثبت شده است."),
-    AdhanVoice("ابوزید", "https://tavashih-abadan.blogfa.com/category/11", "در گنجینهٔ اذان، نام ابوزید درج شده است.")
 )
 @Composable
 private fun AdhanVoiceDownloads() {
@@ -185,7 +183,7 @@ private fun AdhanVoiceDownloads() {
     Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFF1EDFF))) {
         Column(Modifier.fillMaxWidth().padding(15.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
             Text("دریافت صدای اذان", color = Color(0xFF443477), fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
-            Text("برای آقاتی و مؤذن‌زاده، پیوند مستقیم فایل صوتی پیدا شده و دانلود با مدیریت دانلود اندروید انجام می‌شود. برای دو گزینهٔ دیگر، صفحهٔ منبع باز می‌شود؛ چون نشانی مستقیم فایل هنوز تأیید نشده است.", color = Color(0xFF5D5575), fontSize = 12.sp, lineHeight = 18.sp)
+            Text("در حال حاضر دو صدای آقاتی و مؤذن‌زاده اردبیلی در دسترس‌اند. گزینه‌هایی که مجوز معتبر استفاده از آن‌ها تأیید نشده بود، از فهرست حذف شدند.", color = Color(0xFF5D5575), fontSize = 12.sp, lineHeight = 18.sp)
             adhanVoices.forEach { voice ->
                 Card(colors = CardDefaults.cardColors(containerColor = Color.White)) {
                     Row(Modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
