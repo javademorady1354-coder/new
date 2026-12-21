@@ -580,7 +580,7 @@ private fun PracticeScreen(prefs: SharedPreferences) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         PageTitle("تمرین روزانه", "سه تمرین پیشنهادی آماده است؛ می‌توانی آن‌ها را ویرایش کنی یا تمرین تازه‌ای بیفزایی.")
         tasks.forEachIndexed { i, task ->
-            Card(colors = CardDefaults.cardColors(containerColor = if (prefs.getBoolean("practice_done_$i", false)) SoftTeal else Color.White), shape = RoundedCornerShape(15.dp)) {
+            Card(colors = CardDefaults.cardColors(containerColor = if (prefs.getBoolean("practice_done_$i", prefs.getBoolean("task_$i", false))) SoftTeal else Color.White), shape = RoundedCornerShape(15.dp)) {
                 Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Checkbox(
