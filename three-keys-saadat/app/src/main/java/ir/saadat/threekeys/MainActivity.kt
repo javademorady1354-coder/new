@@ -830,12 +830,12 @@ private fun JournalWeekCalendar(selectedDate: String, onSelect: (String) -> Unit
             set(parts[0].toInt(), parts[1].toInt() - 1, parts[2].toInt(), 12, 0, 0)
             set(java.util.Calendar.MILLISECOND, 0)
         }
-        val offset = (cal.get(java.util.Calendar.DAY_OF_WEEK) + 1) % 7
+        val offset = cal.get(java.util.Calendar.DAY_OF_WEEK) % 7
         cal.add(java.util.Calendar.DAY_OF_MONTH, -offset)
         val names = listOf("شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه")
         (0..6).map { i ->
             val key = java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(cal.time)
-            val day = cal.get(java.util.Calendar.DAY_OF_MONTH).toString()
+            val day = toJalaliDisplay(key).substringBefore(" ")
             val item = Triple(names[i], day, key)
             cal.add(java.util.Calendar.DAY_OF_MONTH, 1)
             item
