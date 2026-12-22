@@ -681,6 +681,7 @@ private fun JournalScreen(prefs: SharedPreferences) {
         PageTitle("دفتر رشد شخصی", "هر روز می‌توانی چند یادداشت مستقل بنویسی؛ یادداشت‌های قفل‌شده در برابر حذف اتفاقی محافظت می‌شوند.")
         InfoCard("سه پرسش برای امروز", "۱. امروز چه کار خوبی انجام دادم؟\\n۲. چه چیزی یاد گرفتم؟\\n۳. فردا چه رفتاری را بهتر می‌کنم؟", SoftTeal, "✍️")
         Text("تاریخ انتخاب‌شده: ${toJalaliDisplay(selectedDate)}", color = Purple, fontWeight = FontWeight.Bold)
+        JournalWeekCalendar(selectedDate) { selectedDate = it; draft = ""; editingId = null; editDraft = "" }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = { requestNavigation("today") }, modifier = Modifier.weight(1f)) { Text("رفتن به امروز") }
             OutlinedButton(onClick = { requestNavigation("new") }, modifier = Modifier.weight(1f)) { Text("یادداشت تازه") }
@@ -817,6 +818,53 @@ private fun JournalScreen(prefs: SharedPreferences) {
                     TextButton(onClick = { pendingNavigation = null }) { Text("بازگشت به یادداشت") }
                 }
             )
+        }
+    }
+}
+
+@Composable
+private fun JournalWeekCalendar(selectedDate: String, onSelect: (String) -> Unit) {
+    val days = remember(selectedDate) {
+        val parts = selectedDate.split("-")
+        val cal = java.util.Calendar.getInstance().apply {
+            set(parts[0].toInt(), parts[1].toInt() - 1, parts[2].toInt(), 12, 0, 0)
+            set(java.util.Calendar.MILLISECOND, 0)
+        }
+        val offset = (cal.get(java.util.Calendar.DAY_OF_WEEK) + 1) % 7
+        cal.add(java.util.Calendar.DAY_OF_MONTH, -offset)
+        val names = listOf("شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه")
+        (0..6).map { i ->
+            val key = java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(cal.time)
+            val day = cal.get(java.util.Calendar.DAY_OF_MONTH).toString()
+            val item = Triple(names[i], day, key)
+            cal.add(java.util.Calendar.DAY_OF_MONTH, 1)
+            item
+        }
+    }
+    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp)) {
+        Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("تقویم هفتگی", color = Ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = { onSelect(currentDateKey()) }) { Text("امروز") }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                days.forEach { (name, number, key) ->
+                    val active = key == selectedDate
+                    Column(
+                        Modifier.weight(1f).background(
+                            if (active) Purple else Page,
+                            RoundedCornerShape(13.dp)
+                        ).clickable { onSelect(key) }.padding(vertical = 10.dp, horizontal = 2.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(name.take(2), color = if (active) Color.White else Color(0xFF77718D), fontSize = 10.sp)
+                        Text(number, color = if (active) Color.White else Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+            Text("برای دیدن یا ثبت یادداشت هر روز، روز موردنظر را انتخاب کن.", color = Color(0xFF77718D), fontSize = 11.sp)
         }
     }
 }
