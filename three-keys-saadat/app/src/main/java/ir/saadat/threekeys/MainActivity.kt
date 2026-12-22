@@ -636,6 +636,7 @@ private fun JournalScreen(prefs: SharedPreferences) {
     var editingId by remember { mutableStateOf<String?>(null) }
     var editDraft by remember { mutableStateOf("") }
     var pendingNavigation by remember { mutableStateOf<String?>(null) }
+    var deleteCandidate by remember { mutableStateOf<JournalEntry?>(null) }
     var refresh by remember { mutableIntStateOf(0) }
 
     val datePrefix = "journal_entry:$selectedDate:"
@@ -678,7 +679,7 @@ private fun JournalScreen(prefs: SharedPreferences) {
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        PageTitle("دفتر رشد شخصی", "هر روز می‌توانی چند یادداشت مستقل بنویسی؛ یادداشت‌های قفل‌شده در برابر حذف اتفاقی محافظت می‌شوند.")
+        PageTitle("دفتر اندیشه‌ها", "یادداشت‌های روزانه‌ات را در تقویم ببین، جست‌وجو کن، ویرایش کن و با خیال آسوده نگه دار.")
         InfoCard("سه پرسش برای امروز", "۱. امروز چه کار خوبی انجام دادم؟\\n۲. چه چیزی یاد گرفتم؟\\n۳. فردا چه رفتاری را بهتر می‌کنم؟", SoftTeal, "✍️")
         Text("تاریخ انتخاب‌شده: ${toJalaliDisplay(selectedDate)}", color = Purple, fontWeight = FontWeight.Bold)
         JournalWeekCalendar(selectedDate) { selectedDate = it; draft = ""; editingId = null; editDraft = "" }
@@ -778,14 +779,7 @@ private fun JournalScreen(prefs: SharedPreferences) {
                             modifier = Modifier.weight(1f)
                         ) { Text(if (entry.locked) "🔓 بازکردن قفل" else "🔒 قفل یادداشت") }
                         OutlinedButton(
-                            onClick = {
-                                if (!entry.locked) {
-                                    if (entry.id == "legacy") prefs.edit().remove("journal_$selectedDate").apply()
-                                    else prefs.edit().remove("$datePrefix${entry.id}:text").remove("$datePrefix${entry.id}:locked").apply()
-                                    editingId = null
-                                    refresh++
-                                }
-                            },
+                            onClick = { if (!entry.locked) deleteCandidate = entry },
                             enabled = !entry.locked,
                             modifier = Modifier.weight(1f)
                         ) { Text("حذف") }
@@ -799,6 +793,26 @@ private fun JournalScreen(prefs: SharedPreferences) {
             OutlinedButton(onClick = { selectedDate = day; draft = ""; editingId = null }, modifier = Modifier.fillMaxWidth()) {
                 Text(if (day == selectedDate) "● ${toJalaliDisplay(day)} (انتخاب‌شده)" else "○ ${toJalaliDisplay(day)}")
             }
+        }
+        if (deleteCandidate != null) {
+            AlertDialog(
+                onDismissRequest = { deleteCandidate = null },
+                title = { Text("حذف یادداشت؟") },
+                text = { Text("این یادداشت پس از تأیید حذف خواهد شد. آیا مطمئنی؟") },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val target = deleteCandidate
+                        if (target != null) {
+                            if (target.id == "legacy") prefs.edit().remove("journal_$selectedDate").apply()
+                            else prefs.edit().remove("$datePrefix${target.id}:text").remove("$datePrefix${target.id}:locked").apply()
+                        }
+                        deleteCandidate = null
+                        editingId = null
+                        refresh++
+                    }) { Text("حذف", color = Coral) }
+                },
+                dismissButton = { TextButton(onClick = { deleteCandidate = null }) { Text("انصراف") } }
+            )
         }
         if (pendingNavigation != null) {
             AlertDialog(
