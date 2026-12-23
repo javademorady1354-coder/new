@@ -664,7 +664,7 @@ private fun FocusGameScreen() {
 private fun normalizePersianSearch(value: String): String =
     value.lowercase(Locale.ROOT)
         .replace('ي', 'ی').replace('ى', 'ی').replace('ك', 'ک')
-        .replace("\u200c", " ").replace(Regex("\\s+"), " ").trim()
+        .replace("\u200c", " ").trim()
 
 @Composable
 private fun JournalSearchPanel(prefs: SharedPreferences, onOpenJournal: () -> Unit) {
@@ -771,12 +771,12 @@ private fun JournalScreen(prefs: SharedPreferences) {
         if (!legacy.isNullOrBlank()) listOf(JournalEntry("legacy", legacy, false)) + found else found
     }
     val matchingDates = remember(searchQuery, refresh, savedDates) {
-        val query = searchQuery.trim()
+        val query = normalizePersianSearch(searchQuery)
         if (query.isBlank()) emptyList() else savedDates.filter { day ->
             val prefix = "journal_entry:$day:"
             val hasMatch = prefs.all.keys.filter { it.startsWith(prefix) && it.endsWith(":text") }
-                .any { key -> (prefs.getString(key, "") ?: "").contains(query, ignoreCase = true) }
-            hasMatch || (prefs.getString("journal_$day", null)?.contains(query, ignoreCase = true) == true)
+                .any { key -> normalizePersianSearch(prefs.getString(key, "") ?: "").contains(query) }
+            hasMatch || (prefs.getString("journal_$day", null)?.let { normalizePersianSearch(it).contains(query) } == true)
         }
     }
 
