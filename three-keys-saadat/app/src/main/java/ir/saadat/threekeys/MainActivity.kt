@@ -90,6 +90,7 @@ class MainActivity : ComponentActivity() {
                                 Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp),
                                 verticalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
+                                GlobalSearchPanel(prefs = prefs, currentPage = page, onOpen = { target -> page = target; selectedTab = target })
                                 when (page) {
                                     "home" -> HomeScreen(
                                         prefs = prefs,
@@ -157,7 +158,6 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun HomeScreen(prefs: SharedPreferences, missionDone: Boolean, progress: Int, onOpen: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
-        JournalSearchPanel(prefs, onOpenJournal = { onOpen("journal") })
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("سلام! به دنیای رشد خوش آمدی", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
@@ -666,74 +666,98 @@ private fun normalizePersianSearch(value: String): String =
         .replace('ي', 'ی').replace('ى', 'ی').replace('ك', 'ک')
         .replace("\u200c", " ").trim()
 
+private data class GlobalSearchResult(val page: String, val title: String, val address: String, val count: Int, val excerpt: String)
+
 @Composable
-private fun JournalSearchPanel(prefs: SharedPreferences, onOpenJournal: () -> Unit) {
+private fun GlobalSearchPanel(prefs: SharedPreferences, currentPage: String, onOpen: (String) -> Unit) {
     var query by remember { mutableStateOf("") }
     var refresh by remember { mutableIntStateOf(0) }
+    val sections = listOf(
+        Triple("home", "صفحه اصلی", "سه کلید سعادت توفیق الهی واعظ درونی پذیرش نصیحت تولیدکننده"),
+        Triple("hadith", "حدیث و حکمت", "مؤمن يحتاج إلى ثلاث خصال توفیق من الله واعظ من نفسه قبول ممن ينصحه ترجمه حدیث امام محمدتقی جواد"),
+        Triple("detail", "توضیح حدیث", "شرح مفصل توفیق الهی واعظ درونی پذیرش نصیحت ایمان عمل اخلاق"),
+        Triple("path", "مسیر من", "مسیر رشد خودسازی هدف تمرین پیشرفت"),
+        Triple("mission", "مأموریت امروز", "نصیحت گوش دادن فکر کردن انجام مأموریت"),
+        Triple("story", "داستان‌های کوتاه", "داستان حکایت آموزنده توفیق نصیحت"),
+        Triple("quiz", "بازی و آزمون", "بازی آزمون پرسش پاسخ تمرکز حافظه ذهن"),
+        Triple("focus", "بازی تمرکز", "تمرکز زمان بازی ذهن"),
+        Triple("calendar", "تقویم سه‌گانه", "تقویم شمسی میلادی قمری مناسبت نوروز عاشورا غدیر عید فطر"),
+        Triple("wisdom", "حکمت روز", "حدیث روایت منبع مدارا رفق اخلاق"),
+        Triple("tools", "کرنومتر و تایمر", "زمان سنج کرنومتر تایمر آلارم"),
+        Triple("contribution", "مشارکت مردمی", "مشارکت حمایت فرهنگی"),
+        Triple("journal", "دفتر اندیشه‌ها", "یادداشت روزانه تاریخ شمسی ذخیره ویرایش حذف قفل"),
+        Triple("week", "چالش هفت‌روزه", "چالش هفت روز تمرین شکرگزاری توکل محاسبه نفس"),
+        Triple("badges", "نشان‌های من", "نشان دستاورد پیشرفت"),
+        Triple("practice", "تمرین روزانه", "تمرین روزانه افزودن ویرایش ذخیره"),
+        Triple("settings", "تنظیمات شهر", "استان شهر قم اوقات شرعی اذان"),
+        Triple("appSettings", "تنظیمات برنامه", "نسخه برنامه تنظیمات"),
+        Triple("update", "بروزرسانی برنامه", "بروزرسانی دریافت نسخه تازه فایل نصب")
+    )
     val results = remember(query, refresh) {
         val q = normalizePersianSearch(query)
         if (q.isBlank()) emptyList() else {
-            prefs.all.keys.filter { it.startsWith("journal_entry:") && it.endsWith(":text") }
+            fun matches(source: String): Int {
+                val normalized = normalizePersianSearch(source)
+                var from = 0
+                var count = 0
+                while (true) {
+                    val at = normalized.indexOf(q, from)
+                    if (at < 0) break
+                    count++
+                    from = at + q.length.coerceAtLeast(1)
+                }
+                return count
+            }
+            val staticResults = sections.mapNotNull { (page, title, body) ->
+                val source = "$title $body"
+                val count = matches(source)
+                if (count == 0) null else GlobalSearchResult(page, title, "بخش: $title", count, source)
+            }
+            val journalResults = prefs.all.keys.filter { it.startsWith("journal_entry:") && it.endsWith(":text") }
                 .mapNotNull { key ->
                     val date = key.removePrefix("journal_entry:").substringBefore(":")
-                    val value = prefs.getString(key, null) ?: return@mapNotNull null
-                    if (normalizePersianSearch(value).contains(q)) Triple(date, value, key) else null
-                } + prefs.all.keys.filter { it.startsWith("journal_") && !it.startsWith("journal_entry:") }
+                    val content = prefs.getString(key, null) ?: return@mapNotNull null
+                    val count = matches(content)
+                    if (count == 0) null else GlobalSearchResult("journal", "دفتر اندیشه‌ها", "یادداشت ${toJalaliDisplay(date)}", count, content)
+                }
+            val legacyResults = prefs.all.keys.filter { it.startsWith("journal_") && !it.startsWith("journal_entry:") }
                 .mapNotNull { key ->
                     val date = key.removePrefix("journal_")
-                    val value = prefs.getString(key, null) ?: return@mapNotNull null
-                    if (date.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) && normalizePersianSearch(value).contains(q))
-                        Triple(date, value, key) else null
+                    if (!date.matches(Regex("\\d{4}-\\d{2}-\\d{2}"))) return@mapNotNull null
+                    val content = prefs.getString(key, null) ?: return@mapNotNull null
+                    val count = matches(content)
+                    if (count == 0) null else GlobalSearchResult("journal", "دفتر اندیشه‌ها", "یادداشت ${toJalaliDisplay(date)}", count, content)
                 }
-        }.distinctBy { it.first + "|" + it.third }.sortedByDescending { it.first }
+            (staticResults + journalResults + legacyResults).sortedBy { it.title + it.address }
+        }
     }
-    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp)) {
-        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            Text("جست‌وجوی سراسری دفتر اندیشه‌ها", color = Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
+        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Text("جست‌وجوی سراسری برنامه", color = Purple, fontWeight = FontWeight.Bold, fontSize = 15.sp)
             OutlinedTextField(
-                value = query, onValueChange = { query = it },
+                value = query, onValueChange = { query = it; refresh++ },
                 modifier = Modifier.fillMaxWidth(), singleLine = true,
-                label = { Text("کلمه یا عبارت موردنظر") },
-                placeholder = { Text("در صفحه اصلی هم یادداشت‌ها را پیدا کن") },
+                label = { Text("جست‌وجو در همه بخش‌ها و یادداشت‌ها") },
+                placeholder = { Text("کلمه یا عبارت را بنویس...") },
                 shape = RoundedCornerShape(14.dp)
             )
             if (query.isNotBlank()) {
-                Text("تعداد نتیجه‌ها: ${results.size}", color = Purple, fontWeight = FontWeight.SemiBold)
-                if (results.isEmpty()) Text("موردی با این عبارت پیدا نشد.", color = Color.Gray)
-                results.take(30).forEach { (date, content, _) ->
-                    val parsed = runCatching { SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(date) }.getOrNull()
-                    val weekday = parsed?.let { SimpleDateFormat("EEEE", Locale("fa")).format(it) } ?: ""
-                    val q = normalizePersianSearch(query)
-                    val index = normalizePersianSearch(content).indexOf(q)
-                    val start = if (index >= 0) index.coerceAtMost(content.length) else 0
-                    val end = (start + query.length).coerceAtMost(content.length)
-                    val excerptStart = (start - 45).coerceAtLeast(0)
-                    val excerptEnd = (end + 65).coerceAtMost(content.length)
-                    val excerpt = content.substring(excerptStart, excerptEnd)
-                    val localStart = (start - excerptStart).coerceIn(0, excerpt.length)
-                    val localEnd = (end - excerptStart).coerceIn(localStart, excerpt.length)
-                    Card(colors = CardDefaults.cardColors(containerColor = SoftPurple), shape = RoundedCornerShape(13.dp),
-                        modifier = Modifier.fillMaxWidth().clickable { onOpenJournal() }) {
-                        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text("${toJalaliDisplay(date)}  •  $weekday", color = Purple, fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                            Text(androidx.compose.ui.text.buildAnnotatedString {
-                                append(if (excerptStart > 0) "… " else "")
-                                append(excerpt.substring(0, localStart))
-                                pushStyle(androidx.compose.ui.text.SpanStyle(
-                                    color = Color(0xFF9B3D00),
-                                    background = Color(0xFFFFD98A),
-                                    fontWeight = FontWeight.ExtraBold
-                                ))
-                                append(excerpt.substring(localStart, localEnd))
-                                pop()
-                                append(excerpt.substring(localEnd))
-                                append(if (excerptEnd < content.length) " …" else "")
-                            }, color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
-                            Text("برای بازکردن دفتر اندیشه‌ها لمس کن", color = Color(0xFF77718D), fontSize = 10.sp)
+                Text("تعداد محل‌های یافت‌شده: ${results.size}  •  مجموع تکرارها: ${results.sumOf { it.count }}", color = Purple, fontWeight = FontWeight.SemiBold)
+                if (results.isEmpty()) Text("نتیجه‌ای پیدا نشد.", color = Color.Gray)
+                results.forEach { result ->
+                    Card(
+                        colors = CardDefaults.cardColors(containerColor = if (result.page == currentPage) SoftTeal else SoftPurple),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth().clickable { onOpen(result.page) }
+                    ) {
+                        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(result.title, color = Ink, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text("${result.address}  •  ${result.count} بار", color = Purple, fontSize = 11.sp)
+                            Text(result.excerpt.take(150), color = Ink, fontSize = 12.sp, maxLines = 2)
+                            Text("برای رفتن به این بخش لمس کن", color = Color(0xFF77718D), fontSize = 10.sp)
                         }
                     }
                 }
-                if (results.size > 30) Text("برای نمایش همه موارد، وارد دفتر اندیشه‌ها شو.", color = Color.Gray, fontSize = 11.sp)
             }
         }
     }
