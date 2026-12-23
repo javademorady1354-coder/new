@@ -728,7 +728,38 @@ private fun GlobalSearchPanel(prefs: SharedPreferences, currentPage: String, onO
                     val count = matches(content)
                     if (count == 0) null else GlobalSearchResult("journal", "دفتر اندیشه‌ها", "یادداشت ${toJalaliDisplay(date)}", count, content)
                 }
-            (staticResults + journalResults + legacyResults).sortedBy { it.title + it.address }
+            val savedContentResults = prefs.all.entries
+                .filter { (key, value) -> value is String && !key.startsWith("journal_") }
+                .flatMap { (key, rawValue) ->
+                    val value = rawValue as? String ?: return@flatMap emptyList()
+                    val parts = if (key == "practice_texts") value.split("\\u001F") else listOf(value)
+                    parts.mapIndexedNotNull { index, content ->
+                        val count = matches(content)
+                        if (count == 0) null else {
+                            val page = when {
+                                key.startsWith("week_note_") || key.startsWith("week_") -> "week"
+                                key.startsWith("practice_") -> "practice"
+                                key.contains("city", ignoreCase = true) || key.contains("province", ignoreCase = true) -> "settings"
+                                else -> "appSettings"
+                            }
+                            val title = when (page) {
+                                "week" -> "چالش هفت‌روزه"
+                                "practice" -> "تمرین روزانه"
+                                "settings" -> "تنظیمات شهر"
+                                else -> "اطلاعات ذخیره‌شده برنامه"
+                            }
+                            val address = when {
+                                key.startsWith("week_note_") -> "یادداشت روز ${key.substringAfterLast("_")}"
+                                key == "practice_texts" -> "تمرین شخصی شماره ${index + 1}"
+                                else -> "مورد ذخیره‌شده: $key"
+                            }
+                            GlobalSearchResult(page, title, address, count, content)
+                        }
+                    }
+                }
+            (staticResults + journalResults + legacyResults + savedContentResults)
+                .distinctBy { "${it.page}|${it.address}|${normalizePersianSearch(it.excerpt)}" }
+                .sortedBy { it.title + it.address }
         }
     }
     Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
