@@ -448,6 +448,38 @@ private fun TripleCalendarScreen() {
         InfoCard("تاریخ میلادی", gregorian, SoftBlue, "🌍")
         InfoCard("تاریخ قمری محاسباتی", islamicCivilDate(y, m, d), SoftAmber, "🌙")
         InfoCard("توضیح مهم", "تاریخ قمری نمایش‌داده‌شده بر پایه تقویم حسابی است و ممکن است با تقویم رسمی محل زندگی یا رؤیت هلال یک روز تفاوت داشته باشد. برای مناسبت‌های شرعی، تقویم معتبر محلی را ملاک قرار بده.", SoftPurple, "ℹ️")
+        Text("مناسبت‌های ملی و تاریخی", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(18.dp)) {
+            Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(
+                    "۱ فروردین  •  نوروز و آغاز سال نو",
+                    "۱۲ فروردین  •  روز جمهوری اسلامی ایران",
+                    "۱۳ فروردین  •  روز طبیعت",
+                    "۱۴ خرداد  •  سالگرد رحلت امام خمینی (ره)",
+                    "۲۲ بهمن  •  سالروز پیروزی انقلاب اسلامی",
+                    "۲۹ اسفند  •  روز ملی شدن صنعت نفت"
+                ).forEach { Text("•  $it", color = Ink, fontSize = 13.sp) }
+            }
+        }
+        Text("مناسبت‌های مذهبی قمری", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+        Card(colors = CardDefaults.cardColors(containerColor = SoftAmber), shape = RoundedCornerShape(18.dp)) {
+            Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(
+                    "۹ ذی‌الحجه  •  روز عرفه",
+                    "۱۰ ذی‌الحجه  •  عید قربان",
+                    "۱۸ ذی‌الحجه  •  عید غدیر خم",
+                    "۱ محرم  •  آغاز سال قمری",
+                    "۱۰ محرم  •  عاشورای حسینی",
+                    "۲۰ صفر  •  اربعین حسینی",
+                    "۱۷ ربیع‌الاول  •  ولادت پیامبر اکرم (ص)",
+                    "۲۷ رجب  •  عید مبعث",
+                    "۱۵ شعبان  •  ولادت امام مهدی (عج)",
+                    "۱۹، ۲۱ و ۲۳ رمضان  •  شب‌های قدر",
+                    "۱ شوال  •  عید سعید فطر"
+                ).forEach { Text("•  $it", color = Ink, fontSize = 13.sp) }
+            }
+        }
+        Text("یادآوری: تاریخ مناسبت‌های قمری در تقویم حسابی تقریبی است و ممکن است با تقویم رسمی یک روز اختلاف داشته باشد.", color = Color(0xFF77718D), fontSize = 11.sp, lineHeight = 18.sp)
     }
 }
 
