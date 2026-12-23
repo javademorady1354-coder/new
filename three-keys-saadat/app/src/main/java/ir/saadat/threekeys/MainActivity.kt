@@ -92,6 +92,7 @@ class MainActivity : ComponentActivity() {
                             ) {
                                 when (page) {
                                     "home" -> HomeScreen(
+                                        prefs = prefs,
                                         missionDone = missionDone,
                                         progress = (tasks.count { it } + week.count { it } + if (missionDone) 1 else 0),
                                         onOpen = { page = it; selectedTab = it }
@@ -134,7 +135,7 @@ class MainActivity : ComponentActivity() {
                                         quizzes = completedQuizzes
                                     )
                                     "practice" -> PracticeScreen(prefs)
-                                    else -> HomeScreen(missionDone, 0) { page = it }
+                                    else -> HomeScreen(prefs, missionDone, 0) { page = it }
                                 }
                             }
                             if (page == "home") {
@@ -154,8 +155,9 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun HomeScreen(missionDone: Boolean, progress: Int, onOpen: (String) -> Unit) {
+private fun HomeScreen(prefs: SharedPreferences, missionDone: Boolean, progress: Int, onOpen: (String) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(13.dp)) {
+        JournalSearchPanel(prefs, onOpenJournal = { onOpen("journal") })
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("سلام! به دنیای رشد خوش آمدی", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.Bold)
@@ -623,6 +625,85 @@ private fun FocusGameScreen() {
             }
         }
         Text(message, color = Teal, fontWeight = FontWeight.Bold)
+    }
+}
+
+
+private fun normalizePersianSearch(value: String): String =
+    value.lowercase(Locale.ROOT)
+        .replace('ي', 'ی').replace('ى', 'ی').replace('ك', 'ک')
+        .replace("\u200c", " ").replace(Regex("\\s+"), " ").trim()
+
+@Composable
+private fun JournalSearchPanel(prefs: SharedPreferences, onOpenJournal: () -> Unit) {
+    var query by remember { mutableStateOf("") }
+    var refresh by remember { mutableIntStateOf(0) }
+    val results = remember(query, refresh) {
+        val q = normalizePersianSearch(query)
+        if (q.isBlank()) emptyList() else {
+            prefs.all.keys.filter { it.startsWith("journal_entry:") && it.endsWith(":text") }
+                .mapNotNull { key ->
+                    val date = key.removePrefix("journal_entry:").substringBefore(":")
+                    val value = prefs.getString(key, null) ?: return@mapNotNull null
+                    if (normalizePersianSearch(value).contains(q)) Triple(date, value, key) else null
+                } + prefs.all.keys.filter { it.startsWith("journal_") && !it.startsWith("journal_entry:") }
+                .mapNotNull { key ->
+                    val date = key.removePrefix("journal_")
+                    val value = prefs.getString(key, null) ?: return@mapNotNull null
+                    if (date.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) && normalizePersianSearch(value).contains(q))
+                        Triple(date, value, key) else null
+                }
+        }.distinctBy { it.first + "|" + it.third }.sortedByDescending { it.first }
+    }
+    Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(20.dp)) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Text("جست‌وجوی سراسری دفتر اندیشه‌ها", color = Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+            OutlinedTextField(
+                value = query, onValueChange = { query = it },
+                modifier = Modifier.fillMaxWidth(), singleLine = true,
+                label = { Text("کلمه یا عبارت موردنظر") },
+                placeholder = { Text("در صفحه اصلی هم یادداشت‌ها را پیدا کن") },
+                shape = RoundedCornerShape(14.dp)
+            )
+            if (query.isNotBlank()) {
+                Text("تعداد نتیجه‌ها: ${results.size}", color = Purple, fontWeight = FontWeight.SemiBold)
+                if (results.isEmpty()) Text("موردی با این عبارت پیدا نشد.", color = Color.Gray)
+                results.take(30).forEach { (date, content, _) ->
+                    val parsed = runCatching { SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(date) }.getOrNull()
+                    val weekday = parsed?.let { SimpleDateFormat("EEEE", Locale("fa")).format(it) } ?: ""
+                    val q = normalizePersianSearch(query)
+                    val index = normalizePersianSearch(content).indexOf(q)
+                    val start = if (index >= 0) index.coerceAtMost(content.length) else 0
+                    val end = (start + query.length).coerceAtMost(content.length)
+                    val excerptStart = (start - 45).coerceAtLeast(0)
+                    val excerptEnd = (end + 65).coerceAtMost(content.length)
+                    val excerpt = content.substring(excerptStart, excerptEnd)
+                    val localStart = (start - excerptStart).coerceIn(0, excerpt.length)
+                    val localEnd = (end - excerptStart).coerceIn(localStart, excerpt.length)
+                    Card(colors = CardDefaults.cardColors(containerColor = SoftPurple), shape = RoundedCornerShape(13.dp),
+                        modifier = Modifier.fillMaxWidth().clickable { onOpenJournal() }) {
+                        Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text("${toJalaliDisplay(date)}  •  $weekday", color = Purple, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                            Text(androidx.compose.ui.text.buildAnnotatedString {
+                                append(if (excerptStart > 0) "… " else "")
+                                append(excerpt.substring(0, localStart))
+                                pushStyle(androidx.compose.ui.text.SpanStyle(
+                                    color = Color(0xFF9B3D00),
+                                    background = Color(0xFFFFD98A),
+                                    fontWeight = FontWeight.ExtraBold
+                                ))
+                                append(excerpt.substring(localStart, localEnd))
+                                pop()
+                                append(excerpt.substring(localEnd))
+                                append(if (excerptEnd < content.length) " …" else "")
+                            }, color = Ink, fontSize = 13.sp, lineHeight = 21.sp)
+                            Text("برای بازکردن دفتر اندیشه‌ها لمس کن", color = Color(0xFF77718D), fontSize = 10.sp)
+                        }
+                    }
+                }
+                if (results.size > 30) Text("برای نمایش همه موارد، وارد دفتر اندیشه‌ها شو.", color = Color.Gray, fontSize = 11.sp)
+            }
+        }
     }
 }
 
